@@ -82,11 +82,11 @@ Correspond à la micro-version **0.1** de la feuille de route.
 - [x] Original toujours conservé à côté de la version améliorée
 
 **S1-4 à S1-6 Admin Filament**
-- [ ] Installer Filament, compte admin
-- [ ] Ressource Séries (liste, ordre glisser-déposer, nombre de questions)
-- [ ] Ressource Questions : aperçu image, cases A-D, corrigé, explication, panneau, thème
-- [ ] Filtres : série, statut, thème, « sans explication », « sans image »
-- [ ] Actions groupées : marquer vérifié / publier
+- [x] Installer Filament, compte admin
+- [x] Ressource Séries (liste, ordre glisser-déposer, nombre de questions)
+- [x] Ressource Questions : aperçu image, cases A-D, corrigé, explication, panneau, thème
+- [x] Filtres : série, statut, thème, « sans explication », « sans image »
+- [x] Actions groupées : marquer vérifié / publier
 
 **S1-7 Tests**
 - [x] Classe `CorrectionService` : `estJuste(array $cochees, array $corrige): bool`
