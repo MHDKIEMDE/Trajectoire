@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\OrigineImage;
 use App\Enums\StatutQuestion;
 use App\Exceptions\QuestionIncoherenteException;
+use App\Services\VersionPaquet;
 use App\Support\CoherenceQuestion;
 use Database\Factories\QuestionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -151,11 +152,12 @@ class Question extends Model
     }
 
     /**
-     * @return BelongsToMany<CategoriePermis, $this>
+     * @return BelongsToMany<CategoriePermis, $this, CategoriePermisQuestion>
      */
     public function categoriesPermis(): BelongsToMany
     {
-        return $this->belongsToMany(CategoriePermis::class, 'categorie_permis_question');
+        return $this->belongsToMany(CategoriePermis::class, 'categorie_permis_question')
+            ->using(CategoriePermisQuestion::class);
     }
 
     /**
@@ -238,6 +240,9 @@ class Question extends Model
             $this->images()->where('est_active', true)->update(['est_active' => false]);
             // Requête directe : l'instance en mémoire peut être périmée (est_active déjà à true).
             QuestionImage::whereKey($image->getKey())->update(['est_active' => true]);
+
+            // Requêtes directes = pas d'événement : on incrémente le paquet ici (S2-1).
+            VersionPaquet::siQuestionPubliee($this->id);
         });
 
         $image->est_active = true;

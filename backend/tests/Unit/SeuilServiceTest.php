@@ -109,3 +109,26 @@ describe('cas limites', function () {
         new SeuilService('floor');
     })->throws(InvalidArgumentException::class, "Mode d'arrondi inconnu");
 });
+
+describe('pourcentage', function () {
+    it('calcule le pourcentage à 2 décimales', function (int $bonnes, int $total, float $attendu) {
+        expect((new SeuilService)->pourcentage($bonnes, $total))->toBe($attendu);
+    })->with([
+        '30/36' => [30, 36, 83.33],
+        '25/30' => [25, 30, 83.33],
+        '20/36' => [20, 36, 55.56],
+        '0/30' => [0, 30, 0.0],
+        '30/30' => [30, 30, 100.0],
+    ]);
+
+    it('refuse les valeurs impossibles', function (int $bonnes, int $total) {
+        (new SeuilService)->pourcentage($bonnes, $total);
+    })->with([[1, 0], [-1, 30], [31, 30]])->throws(InvalidArgumentException::class);
+
+    it('expose les deux seuils candidats du badge de série (point ouvert n° 1)', function () {
+        $service = new SeuilService;
+
+        expect($service->bonnesReponsesRequises(40, SeuilService::SEUIL_BADGE_SERIE_ANCIEN_25_SUR_40))->toBe(25)
+            ->and($service->bonnesReponsesRequises(30, SeuilService::SEUIL_BADGE_SERIE_COMME_FINAL))->toBe(25);
+    });
+});

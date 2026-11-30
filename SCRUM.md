@@ -37,7 +37,7 @@
 - [x] Dépôt cloné, cahier des charges récupéré
 - [x] Projet Laravel 13 créé dans `backend/`
 - [x] PostgreSQL 17 installé, base `trajectoire` créée, Laravel branché dessus
-- [ ] `.gitignore`, README, premier commit
+- [x] `.gitignore`, README, premier commit
 - [x] Installer Pest, Larastan, Pint, Filament, Laravel Excel
 
 ---
@@ -120,50 +120,59 @@ Import de la série 57 → 40 questions visibles dans l'admin → correction d'u
 ### Tâches détaillées
 
 **S2-1 Paquets de séries**
-- [ ] `GET /api/v1/catalogue` : liste des séries publiées + version + taille
-- [ ] `GET /api/v1/series/{id}/paquet` : JSON complet (questions, corrigés chiffrés ?, panneaux, URLs images)
-- [ ] Numéro de version du paquet ; incrémenté à chaque publication
-- [ ] `ETag` / `If-None-Match` pour ne rien retélécharger si inchangé
-- [ ] Mise à jour d'une question sans casser la progression (ids stables)
+- [x] `GET /api/v1/catalogue` : liste des séries publiées + version + taille
+- [x] `GET /api/v1/series/{id}/paquet` : JSON complet (questions, corrigés chiffrés ?, panneaux, URLs images)
+- [x] Numéro de version du paquet ; incrémenté à chaque publication
+- [x] `ETag` / `If-None-Match` pour ne rien retélécharger si inchangé
+- [x] Mise à jour d'une question sans casser la progression (ids stables)
 
 **S2-2 Codes candidats**
-- [ ] Table `candidats` : code (ex. `TRJ-7K4M-2P`), créé le, dernière activité, parrain_code
-- [ ] `POST /api/v1/candidats` → code + jeton Sanctum
-- [ ] `POST /api/v1/candidats/restaurer` (code → nouveau jeton, changement de téléphone)
-- [ ] Limitation de débit (anti-abus)
+- [x] Table `candidats` : code (ex. `TRJ-7K4M-2P`), créé le, dernière activité, parrain_code
+- [x] `POST /api/v1/candidats` → code + jeton Sanctum
+- [x] `POST /api/v1/candidats/restaurer` (code → nouveau jeton, changement de téléphone)
+- [x] Limitation de débit (anti-abus)
 
 **S2-3 Synchronisation des résultats**
-- [ ] Table `resultats` : candidat, série, mode (apprendre / examen série / final), score, total, %, durée, sorties d'app, réponses (JSON), `client_uuid`
-- [ ] `POST /api/v1/resultats` en lot, idempotent via `client_uuid`
-- [ ] Horodatage côté téléphone conservé (fait hors ligne)
+- [x] Table `resultats` : candidat, série, mode (apprendre / examen série / final), score, total, %, durée, sorties d'app, réponses (JSON), `client_uuid`
+- [x] `POST /api/v1/resultats` en lot, idempotent via `client_uuid`
+- [x] Horodatage côté téléphone conservé (fait hors ligne)
 
 **S2-4 Réglages**
-- [ ] Table `reglages` (clé / valeur typée) + page Filament
-- [ ] Défauts : apprendre 15 s, examen 20 s, final 30 q, seuil final 83 %, gratuites 2
-- [ ] `GET /api/v1/reglages` pour l'app
+- [x] Table `reglages` (clé / valeur typée) + page Filament
+- [x] Défauts : apprendre 15 s, examen 20 s, final 30 q, seuil final 83 %, seuil badge 83 %, gratuites 3
+- [x] `GET /api/v1/reglages` pour l'app
 
 **S2-5 Modules dormants**
-- [ ] Installer Laravel Pennant
-- [ ] Flags `module_auto_ecole`, `module_salle`, `paiement` à 3 états
-- [ ] Bascule depuis l'admin ; exposés dans `/api/v1/reglages`
+- [x] Installer Laravel Pennant
+- [x] Flags `module_auto_ecole`, `module_salle`, `paiement` à 3 états
+- [x] Bascule depuis l'admin ; exposés dans `/api/v1/reglages`
 
 **S2-6 Documentation API**
-- [ ] Installer Scramble (OpenAPI auto)
-- [ ] Exemples de réponses dans `docs/api.md`
+- [x] Installer Scramble (OpenAPI auto)
+- [x] Exemples de réponses dans `docs/api.md`
 
 **S2-7 Règles métier (testées côté serveur, recodées plus tard en Dart)**
-- [ ] `ParcoursService` : série N+1 ouverte quand N apprise ; examen final ouvert quand tous les examens de série passés
-- [ ] `SeuilService` : seuil en % + **règle d'arrondi** (point ouvert n° 2)
-- [ ] Tirage de l'examen final : 30 questions, toutes séries, différent à chaque essai
-- [ ] Jeux de cas de test exportés en JSON → réutilisés par les tests Flutter
+- [x] `ParcoursService` : série N+1 ouverte quand N apprise ; examen final ouvert quand tous les examens de série passés
+- [x] `SeuilService` : seuil en % + **règle d'arrondi** (point ouvert n° 2)
+- [x] Tirage de l'examen final : 30 questions, toutes séries, différent à chaque essai
+- [x] Jeux de cas de test exportés en JSON → réutilisés par les tests Flutter
 
 ### Démo de fin de sprint
 Créer un code → télécharger le paquet série 57 → envoyer 2 fois le même résultat (1 seul enregistré) → basculer un module en « simulation » depuis l'admin.
 
 ### Décisions PO attendues pendant le sprint
-- [ ] Seuil du badge de série : 62 % ou 83 % ? (point ouvert n° 1)
+- [x] Seuil du badge de série : **83 %** (point ouvert n° 1, tranché le 30 nov. 2026)
 - [ ] Arrondi du seuil (point ouvert n° 2)
-- [ ] 2 ou 3 séries gratuites (point ouvert n° 7)
+- [x] Séries gratuites : **3** (point ouvert n° 7, tranché le 30 nov. 2026)
+
+### Décisions PO du 30 nov. 2026
+- Examen final réservé aux abonnés quand le paiement est actif (champ `acces` de l'examen final : libre / abonnement / payante).
+- Tirage de l'examen final : réparti selon la taille des séries, nouveau tirage aléatoire à chaque ouverture.
+- Une série ajoutée après l'ouverture de l'examen final le referme jusqu'à ce que son examen soit passé.
+- Un examen de série déjà passé compte comme série apprise.
+- Le badge reste acquis dès qu'un examen atteint le seuil, même si un essai suivant est moins bon.
+- Le mode salle dépend du module auto-école : jamais dans un état plus élevé que lui.
+- Offre gratuite : 3 séries complètes (Apprendre + examen) ; au-delà, rien de gratuit — séries visibles au catalogue avec cadenas.
 
 ---
 
@@ -172,6 +181,7 @@ Créer un code → télécharger le paquet série 57 → envoyer 2 fois le même
 - Transcription et vérification des 10 autres séries (janv. 2027)
 - Stockage images sur Cloudflare R2 + CDN
 - Paiement : interface `PaymentGateway` + pilote simulation, puis agrégateur réel
+  - Bloquer côté serveur le paquet des séries payantes (et l'examen final) pour les non-abonnés quand le paiement est actif (catalogue : drapeau `verrouillee` + raison)
 - Parrainage et partage
 - Statistiques admin (séries les plus ratées, candidats actifs)
 - Module auto-école (dormant) : licences, codes élèves, espace moniteur, note de préparation, facturation par élève actif

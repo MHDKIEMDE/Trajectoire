@@ -30,6 +30,16 @@ class SeuilService
     /** Seuil de l'examen final (§16) : 25/30. */
     public const SEUIL_EXAMEN_FINAL = 83.0;
 
+    /**
+     * Seuils candidats pour le badge « validée » d'un examen de série (§3.2 règle 5,
+     * point ouvert n° 1 du §16, tranché à 83 % par le PO) ; 62 % (l'ancien 25/40) ou 83 % (comme
+     * l'examen final). Le seuil retenu est un réglage (S2-4) passé en paramètre aux
+     * services ; aucune valeur n'est imposée ici.
+     */
+    public const SEUIL_BADGE_SERIE_ANCIEN_25_SUR_40 = 62.0;
+
+    public const SEUIL_BADGE_SERIE_COMME_FINAL = 83.0;
+
     private const ECHELLE = 10000; // 100 % = 10 000 points de base
 
     public function __construct(private readonly string $modeArrondi = self::ARRONDI_SUPERIEUR)
@@ -57,6 +67,24 @@ class SeuilService
         }
 
         return $bonnes >= $requises;
+    }
+
+    /**
+     * Pourcentage obtenu, arrondi à 2 décimales (même formule que CorrectionService::score) :
+     * 30/36 → 83,33. Sert à l'affichage (« meilleur score »), jamais à la décision de
+     * réussite, qui passe par estAuDessusDuSeuil() en arithmétique entière.
+     */
+    public function pourcentage(int $bonnes, int $total): float
+    {
+        if ($total <= 0) {
+            throw new InvalidArgumentException("Nombre total de questions invalide ({$total}) : il doit être strictement positif.");
+        }
+
+        if ($bonnes < 0 || $bonnes > $total) {
+            throw new InvalidArgumentException("Nombre de bonnes réponses invalide ({$bonnes}) : il doit être compris entre 0 et {$total}.");
+        }
+
+        return round($bonnes * 100 / $total, 2);
     }
 
     /**

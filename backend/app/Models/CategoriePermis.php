@@ -24,10 +24,11 @@ class CategoriePermis extends Model
     protected $table = 'categories_permis';
 
     /**
-     * @return BelongsToMany<Question, $this>
+     * @return BelongsToMany<Question, $this, CategoriePermisQuestion>
      */
     public function questions(): BelongsToMany
     {
-        return $this->belongsToMany(Question::class, 'categorie_permis_question');
+        return $this->belongsToMany(Question::class, 'categorie_permis_question')
+            ->using(CategoriePermisQuestion::class);
     }
 }

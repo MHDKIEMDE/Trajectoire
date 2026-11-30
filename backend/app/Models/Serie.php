@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\StatutSerie;
+use App\Services\VersionPaquet;
 use Database\Factories\SerieFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\DB;
  * @property int|null $chrono_apprendre Secondes ; null = réglage global.
  * @property int|null $chrono_examen Secondes ; null = réglage global.
  * @property StatutSerie $statut
+ * @property int $version_paquet Version du paquet hors ligne (S2-1), voir VersionPaquet.
  * @property int|null $questions_count
  */
 #[Fillable(['titre', 'ordre', 'chrono_apprendre', 'chrono_examen', 'statut'])]
@@ -45,6 +47,7 @@ class Serie extends Model
             'chrono_apprendre' => 'integer',
             'chrono_examen' => 'integer',
             'statut' => StatutSerie::class,
+            'version_paquet' => 'integer',
         ];
     }
 
@@ -100,8 +103,19 @@ class Serie extends Model
 
             static::query()->whereKey($ids)->update(['ordre' => DB::raw('-ordre - 1')]);
 
+            $deplacees = [];
+
             foreach ($ids as $index => $id) {
                 static::query()->whereKey($id)->update(['ordre' => $positions[$index]]);
+
+                if ((int) $actuels[$id] !== $positions[$index]) {
+                    $deplacees[] = $id;
+                }
+            }
+
+            // Le champ « ordre » figure dans le paquet : les séries déplacées changent de version.
+            if ($deplacees !== []) {
+                VersionPaquet::incrementer(...$deplacees);
             }
         });
     }

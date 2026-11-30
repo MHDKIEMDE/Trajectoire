@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "description": "Cas de test des règles métier Trajectoire (cahier v2.1 §4.2-4.4, §16). Partagés entre le backend Laravel (Pest) et l'app Flutter (Dart). Lettres A-D ; OUI/NON encodé A-B puis C-D.",
   "conventions": {
     "statuts_detail": {
@@ -127,5 +127,271 @@
     { "fonction": "score", "copie": [] },
     { "fonction": "est_juste", "cochees": ["E"], "corrige": ["A"] },
     { "fonction": "est_juste", "cochees": ["A"], "corrige": [] }
+  ],
+  "parcours_conventions": {
+    "source": "Cahier v2.1 §3.1, §3.2, §4.1, §12.2, §16. Service ParcoursService::calculer(ordre, etats, seuil_badge, series_gratuites, abonne).",
+    "entree": "ordre = ids des séries publiées dans l'ordre admin ; etats = id => { apprentissage_termine: bool, examens: [{ bonnes, total }] } ; série absente = aucune progression ; arrondi du seuil = ceil si absent.",
+    "apprise": "mode Apprendre mené jusqu'au bout (quel que soit le score), OU au moins un examen de la série passé.",
+    "ouverture": "série 1 toujours ouverte ; série N+1 ouverte si N apprise ; une série qui a déjà une progression reste ouverte (réordonnancement admin).",
+    "statut": "validee (badge) > apprise > ouverte > verrouillee.",
+    "examen_ouvert": "= apprise.",
+    "badge": "au moins un examen avec bonnes >= bonnes_reponses_requises(total, seuil_badge).",
+    "meilleur_score": "examen de plus haut pourcentage (comparaison bonnes1*total2 > bonnes2*total1, le premier gagne en cas d'égalité) ; pourcentage à 2 décimales ; null si aucun examen.",
+    "acces": "series_gratuites null → libre ; index < series_gratuites → gratuite ; sinon abonnement si abonné, payante sinon. Indépendant du statut pédagogique.",
+    "examen_final": "ouvert si au moins une série et tous les examens de série passés (même sous le seuil). series_manquantes = numéros (1-based) sans examen ; series_sans_badge = numéros passés sous le seuil. acces (décision PO 30/11/2026, réservé aux abonnés) : series_gratuites null → libre ; abonné → abonnement ; sinon payante. Jamais gratuite.",
+    "comparaison": "les tests ne comparent que les clés présentes dans attendu."
+  },
+  "parcours": [
+    {
+      "nom": "nouveau candidat : seule la série 1 est ouverte",
+      "ordre": [57, 12, 33], "etats": {}, "seuil_badge": 83,
+      "attendu": {
+        "series": [
+          { "id": 57, "numero": 1, "statut": "ouverte", "raison": "premiere_serie", "apprentissage_ouvert": true, "examen_ouvert": false, "examen_passe": false, "badge": false, "meilleur_score": null, "acces": "libre" },
+          { "id": 12, "numero": 2, "statut": "verrouillee", "raison": "serie_precedente_non_apprise", "apprentissage_ouvert": false, "examen_ouvert": false },
+          { "id": 33, "numero": 3, "statut": "verrouillee", "raison": "serie_precedente_non_apprise", "apprentissage_ouvert": false, "examen_ouvert": false }
+        ],
+        "examen_final": { "ouvert": false, "raison": "examens_de_serie_manquants", "series_manquantes": [1, 2, 3], "series_sans_badge": [] }
+      }
+    },
+    {
+      "nom": "série 1 apprise (score indifférent) : examen 1 et série 2 ouverts",
+      "ordre": [57, 12, 33], "etats": { "57": { "apprentissage_termine": true, "examens": [] } }, "seuil_badge": 83,
+      "attendu": {
+        "series": [
+          { "id": 57, "statut": "apprise", "apprise": true, "examen_ouvert": true, "examen_passe": false },
+          { "id": 12, "statut": "ouverte", "raison": "serie_precedente_apprise", "apprentissage_ouvert": true, "examen_ouvert": false },
+          { "id": 33, "statut": "verrouillee" }
+        ],
+        "examen_final": { "ouvert": false, "series_manquantes": [1, 2, 3] }
+      }
+    },
+    {
+      "nom": "examen de série raté : apprise sans badge, meilleur score affiché",
+      "ordre": [57, 12], "etats": { "57": { "apprentissage_termine": true, "examens": [{ "bonnes": 20, "total": 36 }] } }, "seuil_badge": 83,
+      "attendu": {
+        "series": [
+          { "id": 57, "statut": "apprise", "examen_passe": true, "badge": false, "meilleur_score": { "bonnes": 20, "total": 36, "pourcentage": 55.56 } },
+          { "id": 12, "statut": "ouverte" }
+        ],
+        "examen_final": { "ouvert": false, "series_manquantes": [2], "series_sans_badge": [1] }
+      }
+    },
+    {
+      "nom": "badge à 83 % : 30/36 validée, 29/36 non",
+      "ordre": [1, 2, 3],
+      "etats": {
+        "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 36 }] },
+        "2": { "apprentissage_termine": true, "examens": [{ "bonnes": 29, "total": 36 }] }
+      },
+      "seuil_badge": 83,
+      "attendu": {
+        "series": [
+          { "id": 1, "statut": "validee", "badge": true, "meilleur_score": { "bonnes": 30, "total": 36, "pourcentage": 83.33 } },
+          { "id": 2, "statut": "apprise", "badge": false },
+          { "id": 3, "statut": "ouverte", "raison": "serie_precedente_apprise" }
+        ],
+        "examen_final": { "ouvert": false, "series_manquantes": [3], "series_sans_badge": [2] }
+      }
+    },
+    {
+      "nom": "badge à 62 % : 23/36 validée, 22/36 non (ceil)",
+      "ordre": [1, 2],
+      "etats": {
+        "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 23, "total": 36 }] },
+        "2": { "apprentissage_termine": true, "examens": [{ "bonnes": 22, "total": 36 }] }
+      },
+      "seuil_badge": 62,
+      "attendu": {
+        "series": [ { "id": 1, "statut": "validee" }, { "id": 2, "statut": "apprise" } ],
+        "examen_final": { "ouvert": true, "raison": "tous_examens_de_serie_passes", "series_manquantes": [], "series_sans_badge": [2] }
+      }
+    },
+    {
+      "nom": "badge à 62 % en arrondi round : 22/36 (61,11 %) validée",
+      "ordre": [1], "etats": { "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 22, "total": 36 }] } },
+      "seuil_badge": 62, "arrondi": "round",
+      "attendu": { "series": [ { "id": 1, "statut": "validee", "badge": true } ], "examen_final": { "ouvert": true, "series_sans_badge": [] } }
+    },
+    {
+      "nom": "examen final ouvert quand tous les examens sont passés, même sous le seuil",
+      "ordre": [1, 2, 3],
+      "etats": {
+        "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 10, "total": 40 }] },
+        "2": { "apprentissage_termine": true, "examens": [{ "bonnes": 36, "total": 40 }] },
+        "3": { "apprentissage_termine": true, "examens": [{ "bonnes": 0, "total": 30 }] }
+      },
+      "seuil_badge": 83,
+      "attendu": {
+        "series": [ { "id": 1, "statut": "apprise" }, { "id": 2, "statut": "validee" }, { "id": 3, "statut": "apprise" } ],
+        "examen_final": { "ouvert": true, "raison": "tous_examens_de_serie_passes", "series_manquantes": [], "series_sans_badge": [1, 3] }
+      }
+    },
+    {
+      "nom": "« Il te reste les examens des séries 4 et 9 »",
+      "ordre": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "etats": {
+        "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 30 }] },
+        "2": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 30 }] },
+        "3": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 30 }] },
+        "4": { "apprentissage_termine": true, "examens": [] },
+        "5": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 30 }] },
+        "6": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 30 }] },
+        "7": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 30 }] },
+        "8": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 30 }] },
+        "9": { "apprentissage_termine": true, "examens": [] }
+      },
+      "seuil_badge": 83,
+      "attendu": { "examen_final": { "ouvert": false, "raison": "examens_de_serie_manquants", "series_manquantes": [4, 9], "series_sans_badge": [] } }
+    },
+    {
+      "nom": "meilleur de plusieurs examens ; badge si un seul examen atteint le seuil",
+      "ordre": [1], "etats": { "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 20, "total": 36 }, { "bonnes": 31, "total": 36 }, { "bonnes": 25, "total": 36 }] } },
+      "seuil_badge": 83,
+      "attendu": { "series": [ { "id": 1, "statut": "validee", "meilleur_score": { "bonnes": 31, "total": 36, "pourcentage": 86.11 } } ] }
+    },
+    {
+      "nom": "examen passé sans apprentissage_termine : la série compte comme apprise",
+      "ordre": [1, 2], "etats": { "1": { "apprentissage_termine": false, "examens": [{ "bonnes": 5, "total": 40 }] } },
+      "seuil_badge": 83,
+      "attendu": { "series": [ { "id": 1, "statut": "apprise", "apprise": true }, { "id": 2, "statut": "ouverte" } ] }
+    },
+    {
+      "nom": "apprentissage commencé mais pas fini : série suivante verrouillée",
+      "ordre": [1, 2], "etats": { "1": { "apprentissage_termine": false, "examens": [] } },
+      "seuil_badge": 83,
+      "attendu": { "series": [ { "id": 1, "statut": "ouverte", "examen_ouvert": false }, { "id": 2, "statut": "verrouillee" } ] }
+    },
+    {
+      "nom": "réordonnancement admin : une série déjà travaillée reste ouverte",
+      "ordre": [1, 99, 2, 3],
+      "etats": {
+        "1": { "apprentissage_termine": true, "examens": [] },
+        "2": { "apprentissage_termine": true, "examens": [] }
+      },
+      "seuil_badge": 83,
+      "attendu": {
+        "series": [
+          { "id": 1, "statut": "apprise" },
+          { "id": 99, "statut": "ouverte", "raison": "serie_precedente_apprise" },
+          { "id": 2, "statut": "apprise", "raison": "progression_existante", "apprentissage_ouvert": true },
+          { "id": 3, "statut": "ouverte", "raison": "serie_precedente_apprise" }
+        ]
+      }
+    },
+    {
+      "nom": "états de séries retirées ignorés",
+      "ordre": [1], "etats": { "404": { "apprentissage_termine": true, "examens": [] } }, "seuil_badge": 83,
+      "attendu": { "series": [ { "id": 1, "statut": "ouverte" } ] }
+    },
+    {
+      "nom": "2 séries gratuites, non abonné : accès séparé du déblocage pédagogique",
+      "ordre": [1, 2, 3, 4],
+      "etats": { "1": { "apprentissage_termine": true, "examens": [] }, "2": { "apprentissage_termine": true, "examens": [] } },
+      "seuil_badge": 83, "series_gratuites": 2, "abonne": false,
+      "attendu": {
+        "series": [
+          { "id": 1, "acces": "gratuite" }, { "id": 2, "acces": "gratuite" },
+          { "id": 3, "statut": "ouverte", "acces": "payante" }, { "id": 4, "statut": "verrouillee", "acces": "payante" }
+        ]
+      }
+    },
+    {
+      "nom": "examen final réservé aux abonnés : non abonné, même si toutes les séries sont gratuites",
+      "ordre": [1, 2],
+      "etats": { "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 40, "total": 40 }] }, "2": { "apprentissage_termine": true, "examens": [{ "bonnes": 40, "total": 40 }] } },
+      "seuil_badge": 83, "series_gratuites": 3, "abonne": false,
+      "attendu": { "examen_final": { "ouvert": true, "acces": "payante" } }
+    },
+    {
+      "nom": "examen final, abonné",
+      "ordre": [1], "etats": { "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 40 }] } },
+      "seuil_badge": 83, "series_gratuites": 3, "abonne": true,
+      "attendu": { "examen_final": { "ouvert": true, "acces": "abonnement" } }
+    },
+    {
+      "nom": "examen final, paiement désactivé",
+      "ordre": [1], "etats": { "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 30, "total": 40 }] } },
+      "seuil_badge": 83, "series_gratuites": null, "abonne": false,
+      "attendu": { "examen_final": { "ouvert": true, "acces": "libre" } }
+    },
+    {
+      "nom": "3 séries gratuites, abonné",
+      "ordre": [1, 2, 3, 4], "etats": {}, "seuil_badge": 83, "series_gratuites": 3, "abonne": true,
+      "attendu": { "series": [ { "acces": "gratuite" }, { "acces": "gratuite" }, { "acces": "gratuite" }, { "acces": "abonnement" } ] }
+    },
+    {
+      "nom": "0 série gratuite, non abonné",
+      "ordre": [1], "etats": {}, "seuil_badge": 83, "series_gratuites": 0,
+      "attendu": { "series": [ { "statut": "ouverte", "acces": "payante" } ] }
+    },
+    {
+      "nom": "aucune série publiée : examen final fermé",
+      "ordre": [], "etats": {}, "seuil_badge": 83,
+      "attendu": { "series": [], "examen_final": { "ouvert": false, "raison": "aucune_serie", "series_manquantes": [], "series_sans_badge": [] } }
+    }
+  ],
+  "parcours_erreurs": [
+    { "nom": "série en double dans l'ordre", "ordre": [1, 2, 1], "etats": {}, "seuil_badge": 83 },
+    { "nom": "seuil > 100", "ordre": [1], "etats": {}, "seuil_badge": 101 },
+    { "nom": "seuil < 0", "ordre": [1], "etats": {}, "seuil_badge": -1 },
+    { "nom": "séries gratuites négatives", "ordre": [1], "etats": {}, "seuil_badge": 83, "series_gratuites": -1 },
+    { "nom": "bonnes > total", "ordre": [1], "etats": { "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 31, "total": 30 }] } }, "seuil_badge": 83 },
+    { "nom": "total nul", "ordre": [1], "etats": { "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 0, "total": 0 }] } }, "seuil_badge": 83 },
+    { "nom": "examen sans total", "ordre": [1], "etats": { "1": { "apprentissage_termine": true, "examens": [{ "bonnes": 3 }] } }, "seuil_badge": 83 },
+    { "nom": "apprentissage_termine non booléen", "ordre": [1], "etats": { "1": { "apprentissage_termine": "oui" } }, "seuil_badge": 83 }
+  ],
+  "tirage_conventions": {
+    "source": "Cahier v2.1 §3.1, §3.2 règle 8, §8.2. Service TirageExamenFinal::tirer(questions_par_serie, nombre, tirage_precedent, graine) → liste de { serie, question }.",
+    "questions": "soit questions_par_serie explicite (id série => ids questions), soit tailles (id série => n) avec ids générés serie * 1000 + rang, rang de 1 à n.",
+    "repartition": "stratifiée proportionnelle : nombre de questions de la série s ∈ { floor(N × n_s / T), ceil(N × n_s / T) } (T = total). Les tests Flutter vérifient les PROPRIÉTÉS, pas la suite pseudo-aléatoire (la graine n'est reproductible qu'en PHP).",
+    "essais": "chaque cas est rejoué « essais » fois en enchaînant : le tirage précédent de l'essai k est le tirage de l'essai k-1 (ou tirage_precedent pour le 1er).",
+    "proprietes": "taille = N ; sans_doublon ; sous_ensemble du pool ; serie d'origine correcte ; different_du_precedent (ensemble) ; aucune_question_du_precedent ; toutes_series_representees ; repartition_proportionnelle ; doit_contenir."
+  },
+  "tirage": [
+    {
+      "nom": "11 séries de tailles variées, 30 questions, essais enchaînés sans recouvrement",
+      "tailles": { "1": 40, "2": 36, "3": 40, "4": 30, "5": 38, "6": 40, "7": 42, "8": 35, "9": 40, "10": 40, "11": 39 },
+      "nombre": 30, "tirage_precedent": [], "essais": 20,
+      "attendu": { "taille": 30, "sans_doublon": true, "sous_ensemble": true, "different_du_precedent": true, "aucune_question_du_precedent": true, "toutes_series_representees": true, "repartition_proportionnelle": true }
+    },
+    {
+      "nom": "petit pool (6 pour 5) : recouvrement inévitable mais tirage différent",
+      "questions_par_serie": { "1": [101, 102, 103], "2": [201, 202, 203] },
+      "nombre": 5, "tirage_precedent": [101, 102, 103, 201, 202], "essais": 20,
+      "attendu": { "taille": 5, "sans_doublon": true, "sous_ensemble": true, "different_du_precedent": true, "aucune_question_du_precedent": false, "repartition_proportionnelle": true }
+    },
+    {
+      "nom": "pool exactement égal à N : même ensemble à chaque essai (seul choix possible)",
+      "questions_par_serie": { "1": [1, 2, 3], "2": [4, 5] },
+      "nombre": 5, "tirage_precedent": [1, 2, 3, 4, 5], "essais": 5,
+      "attendu": { "taille": 5, "sans_doublon": true, "sous_ensemble": true, "different_du_precedent": false, "toutes_series_representees": true }
+    },
+    {
+      "nom": "une seule question demandée",
+      "tailles": { "1": 10, "2": 10, "3": 10 },
+      "nombre": 1, "tirage_precedent": [], "essais": 10,
+      "attendu": { "taille": 1, "sans_doublon": true, "sous_ensemble": true, "different_du_precedent": true, "aucune_question_du_precedent": true, "repartition_proportionnelle": true }
+    },
+    {
+      "nom": "garde-fou : la série à quota non nul est déjà toute tirée → échange contre une question nouvelle",
+      "questions_par_serie": { "1": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010], "2": [2001] },
+      "nombre": 10, "tirage_precedent": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010], "essais": 1,
+      "attendu": { "taille": 10, "sans_doublon": true, "sous_ensemble": true, "different_du_precedent": true, "doit_contenir": [2001] }
+    },
+    {
+      "nom": "ids de questions en chaîne (format Q-000123), séries vides tolérées",
+      "questions_par_serie": { "1": ["Q-000001", "Q-000002", "Q-000003"], "2": [], "3": ["Q-000004", "Q-000005", "Q-000006"] },
+      "nombre": 4, "tirage_precedent": [], "essais": 10,
+      "attendu": { "taille": 4, "sans_doublon": true, "sous_ensemble": true, "different_du_precedent": true, "repartition_proportionnelle": true }
+    }
+  ],
+  "tirage_erreurs": [
+    { "nom": "pas assez de questions", "questions_par_serie": { "1": [1, 2], "2": [3] }, "nombre": 30 },
+    { "nom": "aucune série", "questions_par_serie": {}, "nombre": 30 },
+    { "nom": "nombre nul", "questions_par_serie": { "1": [1, 2] }, "nombre": 0 },
+    { "nom": "nombre négatif", "questions_par_serie": { "1": [1, 2] }, "nombre": -3 },
+    { "nom": "question présente dans deux séries", "questions_par_serie": { "1": [1, 2], "2": [2, 3] }, "nombre": 2 },
+    { "nom": "série mal formée", "questions_par_serie": { "1": 5 }, "nombre": 1 }
   ]
 }
