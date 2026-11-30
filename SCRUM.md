@@ -1,0 +1,180 @@
+# Trajectoire — Plan Scrum (backend d'abord)
+
+> Référence : `Trajectoire — Cahier des charges v2.1.md`
+> Stack : Laravel 13 + PostgreSQL + Filament + Pennant + Sanctum + Pest · App candidat Flutter (plus tard)
+> Sprints de **2 semaines** · Estimation en points (1 = quelques heures, 8 = plusieurs jours)
+
+## Rôles
+
+| Rôle | Qui |
+| --- | --- |
+| Product Owner | Mohamed KIEMDE (MKD Studio) — priorise, valide le contenu, répond aux points ouverts |
+| Scrum Master / Dev lead | Claude (session principale) — découpe, coordonne les agents, revue de code |
+| Agent **Data** | Schéma BDD, migrations, modèles, import du contenu |
+| Agent **Admin** | Back-office Filament |
+| Agent **API** | Endpoints, contrat OpenAPI, synchronisation |
+| Agent **QA** | Tests Pest, revue, vérification des critères d'acceptation |
+
+## Rituels
+
+- **Planning** : début de sprint — choisir les stories, valider les critères.
+- **Point quotidien** : ce qui est fait / ce qui suit / ce qui bloque (dans la conversation).
+- **Revue** : fin de sprint — démo au PO (admin + appels API).
+- **Rétro** : 3 lignes — garder / arrêter / essayer.
+
+## Définition de « terminé » (DoD)
+
+- [ ] Code sur une branche `feature/*`, fusionné dans `main` après revue
+- [ ] Tests Pest verts (règles métier couvertes)
+- [ ] Migrations rejouables (`migrate:fresh --seed` passe)
+- [ ] Documentation mise à jour (README / API)
+- [ ] Démo possible au PO
+
+---
+
+## Sprint 0 — Mise en place (en cours, 30 nov.)
+
+- [x] Dépôt cloné, cahier des charges récupéré
+- [x] Projet Laravel 13 créé dans `backend/`
+- [x] PostgreSQL 17 installé, base `trajectoire` créée, Laravel branché dessus
+- [ ] `.gitignore`, README, premier commit
+- [x] Installer Pest, Larastan, Pint, Filament, Laravel Excel
+
+---
+
+## Sprint 1 — 1 → 12 déc. 2026 · « Le contenu entre dans le système »
+
+**Objectif :** la série 57 (40 questions) est importée, vérifiable et publiable depuis l'admin.
+Correspond à la micro-version **0.1** de la feuille de route.
+
+| # | User story | Pts | Agent |
+| --- | --- | --- | --- |
+| S1-1 | En tant qu'admin, je veux un modèle de données des séries et questions conforme au §9.4 | 5 | Data |
+| S1-2 | En tant qu'admin, je veux importer une série depuis un fichier Excel/CSV (1 ligne = 1 question) | 5 | Data |
+| S1-3 | En tant qu'admin, je veux rattacher une image versionnée à chaque question (§9.5) | 3 | Data |
+| S1-4 | En tant qu'admin, je veux lister, filtrer et corriger les questions dans un back-office | 8 | Admin |
+| S1-5 | En tant qu'admin, je veux faire passer une question brouillon → vérifiée → publiée | 3 | Admin |
+| S1-6 | En tant qu'admin, je veux ordonner les séries par glisser-déposer | 2 | Admin |
+| S1-7 | En tant que dev, je veux tester la correction multi-réponses (toutes les bonnes lettres, et elles seules) | 2 | QA |
+| | **Total** | **28** | |
+
+### Tâches détaillées
+
+**S1-1 Modèle de données**
+- [x] Table `series` : id, titre, ordre, nb_questions (calculé), chrono_apprendre/examen (nullable = défaut global), statut
+- [x] Table `questions` : id stable (`Q-000123`), serie_id, ordre, source, enonce, reponses (JSON A-D), corrige (JSON `["A","D"]`), explication (obligatoire), explication_simple, theme_id, statut
+- [x] Table `panneaux` / indice : code (ex. A15b), nom, signification, zone (x, y, l, h)
+- [x] Table `themes` (12 thèmes §9.6) + seeder
+- [x] Table `categories_permis` + pivot `question_categorie`
+- [x] Modèles Eloquent, relations, enums PHP (`StatutQuestion`, `Lettre`)
+- [x] Factories + seeders
+
+**S1-2 Import**
+- [x] Installer Laravel Excel
+- [x] Définir le gabarit du tableur (colonnes = champs §9.4) → `docs/gabarit-import.xlsx`
+- [x] Commande `php artisan trajectoire:import {fichier} {--serie=}`
+- [x] Validation ligne par ligne + rapport d'erreurs
+- [x] Ré-import idempotent (même `id` = mise à jour, pas de doublon)
+
+**S1-3 Images**
+- [x] Table `question_images` : version, chemin, origine (originale / améliorée / photo Burkina), auteur, date
+- [x] Disque de stockage local (R2 plus tard)
+- [x] Original toujours conservé à côté de la version améliorée
+
+**S1-4 à S1-6 Admin Filament**
+- [ ] Installer Filament, compte admin
+- [ ] Ressource Séries (liste, ordre glisser-déposer, nombre de questions)
+- [ ] Ressource Questions : aperçu image, cases A-D, corrigé, explication, panneau, thème
+- [ ] Filtres : série, statut, thème, « sans explication », « sans image »
+- [ ] Actions groupées : marquer vérifié / publier
+
+**S1-7 Tests**
+- [x] Classe `CorrectionService` : `estJuste(array $cochees, array $corrige): bool`
+- [x] Cas : A-D juste, A seul faux, A-B-D faux, rien coché = faux, OUI/NON (A-B / C-D)
+
+### Démo de fin de sprint
+Import de la série 57 → 40 questions visibles dans l'admin → correction d'une question → publication.
+
+### Dépendances PO (à fournir avant / pendant le sprint)
+- [ ] PDF de la série 57
+- [ ] Corrigés existants (format ? — point ouvert n° 5)
+- [ ] Liste des catégories de permis au Burkina (point ouvert n° 6)
+
+---
+
+## Sprint 2 — 15 → 26 déc. 2026 · « Le contenu sort vers l'app »
+
+**Objectif :** une app (Flutter plus tard, ou un client de test) peut télécharger les séries, s'identifier par code et envoyer ses résultats.
+
+| # | User story | Pts | Agent |
+| --- | --- | --- | --- |
+| S2-1 | En tant que candidat, je veux télécharger un **paquet de série** versionné (JSON + images) pour apprendre hors ligne | 5 | API |
+| S2-2 | En tant que candidat, je veux recevoir un **code** sans compte ni mot de passe | 3 | API |
+| S2-3 | En tant que candidat, je veux que mes résultats soient envoyés **quand le réseau revient** (sans doublon) | 5 | API |
+| S2-4 | En tant qu'admin, je veux régler chronos, seuils (%), taille de l'examen final, séries gratuites (§8.2) | 3 | Admin |
+| S2-5 | En tant qu'admin, je veux des interrupteurs **désactivé / simulation / activé** pour auto-école, salle, paiement | 3 | Data |
+| S2-6 | En tant que dev, je veux un contrat d'API documenté (OpenAPI) pour le futur front Flutter | 2 | API |
+| S2-7 | En tant que dev, je veux tester déblocage, seuils en %, tirage de l'examen final | 3 | QA |
+| | **Total** | **24** | |
+
+### Tâches détaillées
+
+**S2-1 Paquets de séries**
+- [ ] `GET /api/v1/catalogue` : liste des séries publiées + version + taille
+- [ ] `GET /api/v1/series/{id}/paquet` : JSON complet (questions, corrigés chiffrés ?, panneaux, URLs images)
+- [ ] Numéro de version du paquet ; incrémenté à chaque publication
+- [ ] `ETag` / `If-None-Match` pour ne rien retélécharger si inchangé
+- [ ] Mise à jour d'une question sans casser la progression (ids stables)
+
+**S2-2 Codes candidats**
+- [ ] Table `candidats` : code (ex. `TRJ-7K4M-2P`), créé le, dernière activité, parrain_code
+- [ ] `POST /api/v1/candidats` → code + jeton Sanctum
+- [ ] `POST /api/v1/candidats/restaurer` (code → nouveau jeton, changement de téléphone)
+- [ ] Limitation de débit (anti-abus)
+
+**S2-3 Synchronisation des résultats**
+- [ ] Table `resultats` : candidat, série, mode (apprendre / examen série / final), score, total, %, durée, sorties d'app, réponses (JSON), `client_uuid`
+- [ ] `POST /api/v1/resultats` en lot, idempotent via `client_uuid`
+- [ ] Horodatage côté téléphone conservé (fait hors ligne)
+
+**S2-4 Réglages**
+- [ ] Table `reglages` (clé / valeur typée) + page Filament
+- [ ] Défauts : apprendre 15 s, examen 20 s, final 30 q, seuil final 83 %, gratuites 2
+- [ ] `GET /api/v1/reglages` pour l'app
+
+**S2-5 Modules dormants**
+- [ ] Installer Laravel Pennant
+- [ ] Flags `module_auto_ecole`, `module_salle`, `paiement` à 3 états
+- [ ] Bascule depuis l'admin ; exposés dans `/api/v1/reglages`
+
+**S2-6 Documentation API**
+- [ ] Installer Scramble (OpenAPI auto)
+- [ ] Exemples de réponses dans `docs/api.md`
+
+**S2-7 Règles métier (testées côté serveur, recodées plus tard en Dart)**
+- [ ] `ParcoursService` : série N+1 ouverte quand N apprise ; examen final ouvert quand tous les examens de série passés
+- [ ] `SeuilService` : seuil en % + **règle d'arrondi** (point ouvert n° 2)
+- [ ] Tirage de l'examen final : 30 questions, toutes séries, différent à chaque essai
+- [ ] Jeux de cas de test exportés en JSON → réutilisés par les tests Flutter
+
+### Démo de fin de sprint
+Créer un code → télécharger le paquet série 57 → envoyer 2 fois le même résultat (1 seul enregistré) → basculer un module en « simulation » depuis l'admin.
+
+### Décisions PO attendues pendant le sprint
+- [ ] Seuil du badge de série : 62 % ou 83 % ? (point ouvert n° 1)
+- [ ] Arrondi du seuil (point ouvert n° 2)
+- [ ] 2 ou 3 séries gratuites (point ouvert n° 7)
+
+---
+
+## Backlog (sprints suivants)
+
+- Transcription et vérification des 10 autres séries (janv. 2027)
+- Stockage images sur Cloudflare R2 + CDN
+- Paiement : interface `PaymentGateway` + pilote simulation, puis agrégateur réel
+- Parrainage et partage
+- Statistiques admin (séries les plus ratées, candidats actifs)
+- Module auto-école (dormant) : licences, codes élèves, espace moniteur, note de préparation, facturation par élève actif
+- Mode salle (dormant) : Laravel Reverb, sessions avec code
+- App Flutter candidat (après stabilisation de l'API)
+- Déploiement VPS + CI

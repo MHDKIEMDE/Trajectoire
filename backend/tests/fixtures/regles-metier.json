@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "description": "Cas de test des règles métier Trajectoire (cahier v2.1 §4.2-4.4, §16). Partagés entre le backend Laravel (Pest) et l'app Flutter (Dart). Lettres A-D ; OUI/NON encodé A-B puis C-D.",
+  "conventions": {
+    "statuts_detail": {
+      "bonne_cochee": "vert",
+      "mauvaise_cochee": "rouge",
+      "bonne_oubliee": "entourée de vert",
+      "neutre": "aucun marquage"
+    },
+    "attention_dart": "Ne pas calculer ceil(total * seuil / 100) en double : passer en entiers (seuil * 100 arrondi, puis division entière).",
+    "arrondi": "ceil = arrondi au supérieur (défaut) ; round = au plus proche, demi vers le haut. Calcul exact en entiers : seuil en centièmes de point.",
+    "pourcentage_score": "bonnes * 100 / total, arrondi à 2 décimales",
+    "erreurs": "total <= 0, copie vide, corrigé vide, lettre hors A-D, seuil hors [0;100] → exception"
+  },
+  "est_juste": [
+    { "nom": "A-D coché A-D", "cochees": ["A", "D"], "corrige": ["A", "D"], "attendu": true },
+    { "nom": "A-D coché D-A (ordre ignoré)", "cochees": ["D", "A"], "corrige": ["A", "D"], "attendu": true },
+    { "nom": "A-D coché A seul", "cochees": ["A"], "corrige": ["A", "D"], "attendu": false },
+    { "nom": "A-D coché A-B-D", "cochees": ["A", "B", "D"], "corrige": ["A", "D"], "attendu": false },
+    { "nom": "rien coché (temps écoulé)", "cochees": [], "corrige": ["A", "D"], "attendu": false },
+    { "nom": "casse normalisée", "cochees": ["a", "d"], "corrige": ["A", "D"], "attendu": true },
+    { "nom": "doublons ignorés", "cochees": ["A", "a", "D", "D"], "corrige": ["A", "D"], "attendu": true },
+    { "nom": "espaces ignorés", "cochees": [" a ", "D "], "corrige": ["A", "D"], "attendu": true },
+    { "nom": "réponse unique juste", "cochees": ["B"], "corrige": ["B"], "attendu": true },
+    { "nom": "réponse unique fausse", "cochees": ["C"], "corrige": ["B"], "attendu": false },
+    { "nom": "A-B-C juste", "cochees": ["C", "B", "A"], "corrige": ["A", "B", "C"], "attendu": true },
+    { "nom": "tout coché alors que A-B-C", "cochees": ["A", "B", "C", "D"], "corrige": ["A", "B", "C"], "attendu": false },
+    { "nom": "OUI/NON : OUI puis NON (A-D)", "cochees": ["A", "D"], "corrige": ["A", "D"], "attendu": true },
+    { "nom": "OUI/NON : NON puis OUI (B-C)", "cochees": ["B", "C"], "corrige": ["B", "C"], "attendu": true },
+    { "nom": "OUI/NON : seulement la 1re affirmation répondue", "cochees": ["A"], "corrige": ["A", "D"], "attendu": false },
+    { "nom": "OUI/NON : 1re affirmation inversée", "cochees": ["B", "D"], "corrige": ["A", "D"], "attendu": false },
+    { "nom": "OUI/NON : OUI et NON cochés sur la 1re", "cochees": ["A", "B", "D"], "corrige": ["A", "D"], "attendu": false }
+  ],
+  "detail": [
+    {
+      "nom": "A-D coché A-B",
+      "cochees": ["A", "B"], "corrige": ["A", "D"],
+      "attendu": { "A": "bonne_cochee", "B": "mauvaise_cochee", "C": "neutre", "D": "bonne_oubliee" }
+    },
+    {
+      "nom": "tout juste",
+      "cochees": ["a", "d"], "corrige": ["A", "D"],
+      "attendu": { "A": "bonne_cochee", "B": "neutre", "C": "neutre", "D": "bonne_cochee" }
+    },
+    {
+      "nom": "rien coché : bonnes réponses entourées",
+      "cochees": [], "corrige": ["B", "C"],
+      "attendu": { "A": "neutre", "B": "bonne_oubliee", "C": "bonne_oubliee", "D": "neutre" }
+    },
+    {
+      "nom": "tout coché",
+      "cochees": ["A", "B", "C", "D"], "corrige": ["C"],
+      "attendu": { "A": "mauvaise_cochee", "B": "mauvaise_cochee", "C": "bonne_cochee", "D": "mauvaise_cochee" }
+    },
+    {
+      "nom": "question à 2 choix (A-B seuls actifs)",
+      "cochees": ["B"], "corrige": ["A"], "lettres": ["A", "B"],
+      "attendu": { "A": "bonne_oubliee", "B": "mauvaise_cochee" }
+    }
+  ],
+  "score": [
+    {
+      "nom": "3 questions, 2 justes",
+      "copie": [
+        { "cochees": ["A", "D"], "corrige": ["A", "D"] },
+        { "cochees": ["A"], "corrige": ["A", "D"] },
+        { "cochees": ["b"], "corrige": ["B"] }
+      ],
+      "attendu": { "bonnes": 2, "total": 3, "pourcentage": 66.67 }
+    },
+    {
+      "nom": "tout faux (dont rien coché)",
+      "copie": [
+        { "cochees": [], "corrige": ["A"] },
+        { "cochees": ["C"], "corrige": ["A"] }
+      ],
+      "attendu": { "bonnes": 0, "total": 2, "pourcentage": 0.0 }
+    },
+    {
+      "nom": "tout juste",
+      "copie": [
+        { "cochees": ["A"], "corrige": ["A"] },
+        { "cochees": ["B", "C"], "corrige": ["C", "B"] }
+      ],
+      "attendu": { "bonnes": 2, "total": 2, "pourcentage": 100.0 }
+    }
+  ],
+  "bonnes_reponses_requises": [
+    { "total": 30, "seuil": 83, "ceil": 25, "round": 25, "note": "30 × 0,83 = 24,9 ; examen final 25/30 = 83,33 %" },
+    { "total": 36, "seuil": 83, "ceil": 30, "round": 30, "note": "29,88" },
+    { "total": 40, "seuil": 83, "ceil": 34, "round": 33, "note": "33,2 : les modes divergent" },
+    { "total": 30, "seuil": 62, "ceil": 19, "round": 19, "note": "18,6" },
+    { "total": 36, "seuil": 62, "ceil": 23, "round": 22, "note": "22,32 : les modes divergent" },
+    { "total": 40, "seuil": 62, "ceil": 25, "round": 25, "note": "24,8 : l'ancien 25/40" },
+    { "total": 50, "seuil": 62, "ceil": 31, "round": 31, "note": "31 exact (piège flottant)" },
+    { "total": 100, "seuil": 56, "ceil": 56, "round": 56, "note": "piège flottant : ceil(100 * 0.56) = 57 en double précision" },
+    { "total": 100, "seuil": 7, "ceil": 7, "round": 7, "note": "piège flottant : ceil(100 * 0.07) = 8" },
+    { "total": 50, "seuil": 14, "ceil": 7, "round": 7, "note": "piège flottant : ceil(50 * 0.14) = 8" },
+    { "total": 30, "seuil": 0, "ceil": 0, "round": 0 },
+    { "total": 30, "seuil": 100, "ceil": 30, "round": 30 },
+    { "total": 3, "seuil": 50, "ceil": 2, "round": 2, "note": "1,5 : demi vers le haut" }
+  ],
+  "est_au_dessus_du_seuil": [
+    { "bonnes": 25, "total": 30, "seuil": 83, "ceil": true, "round": true, "note": "25/30 = 83,33 % ≥ 83 %" },
+    { "bonnes": 24, "total": 30, "seuil": 83, "ceil": false, "round": false },
+    { "bonnes": 30, "total": 36, "seuil": 83, "ceil": true, "round": true },
+    { "bonnes": 29, "total": 36, "seuil": 83, "ceil": false, "round": false, "note": "80,56 %" },
+    { "bonnes": 34, "total": 40, "seuil": 83, "ceil": true, "round": true },
+    { "bonnes": 33, "total": 40, "seuil": 83, "ceil": false, "round": true, "note": "82,5 % : validé seulement en mode round" },
+    { "bonnes": 19, "total": 30, "seuil": 62, "ceil": true, "round": true },
+    { "bonnes": 18, "total": 30, "seuil": 62, "ceil": false, "round": false },
+    { "bonnes": 23, "total": 36, "seuil": 62, "ceil": true, "round": true },
+    { "bonnes": 22, "total": 36, "seuil": 62, "ceil": false, "round": true, "note": "61,11 % : validé seulement en mode round" },
+    { "bonnes": 25, "total": 40, "seuil": 62, "ceil": true, "round": true },
+    { "bonnes": 24, "total": 40, "seuil": 62, "ceil": false, "round": false },
+    { "bonnes": 0, "total": 30, "seuil": 0, "ceil": true, "round": true }
+  ],
+  "erreurs": [
+    { "fonction": "bonnes_reponses_requises", "total": 0, "seuil": 83 },
+    { "fonction": "bonnes_reponses_requises", "total": -5, "seuil": 83 },
+    { "fonction": "bonnes_reponses_requises", "total": 30, "seuil": -1 },
+    { "fonction": "bonnes_reponses_requises", "total": 30, "seuil": 100.5 },
+    { "fonction": "est_au_dessus_du_seuil", "bonnes": 25, "total": 0, "seuil": 83 },
+    { "fonction": "est_au_dessus_du_seuil", "bonnes": 31, "total": 30, "seuil": 83 },
+    { "fonction": "est_au_dessus_du_seuil", "bonnes": -1, "total": 30, "seuil": 83 },
+    { "fonction": "score", "copie": [] },
+    { "fonction": "est_juste", "cochees": ["E"], "corrige": ["A"] },
+    { "fonction": "est_juste", "cochees": ["A"], "corrige": [] }
+  ]
+}
