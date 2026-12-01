@@ -23,6 +23,7 @@ use RuntimeException;
  * @property string $code TRJ-XXXX-XX
  * @property string|null $parrain_code
  * @property Carbon|null $derniere_activite_le
+ * @property Carbon|null $abonne_jusqu_au Fin de l'abonnement ; null = jamais abonné
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Candidat|null $parrain
@@ -60,7 +61,17 @@ class Candidat extends Model implements AuthenticatableContract
     {
         return [
             'derniere_activite_le' => 'datetime',
+            'abonne_jusqu_au' => 'datetime',
         ];
+    }
+
+    /**
+     * Abonnement en cours (§12.2) : la date de fin n'est pas encore passée.
+     * Volontairement hors de #[Fillable] : seule la passerelle de paiement le renseigne.
+     */
+    public function estAbonne(): bool
+    {
+        return $this->abonne_jusqu_au !== null && $this->abonne_jusqu_au->isFuture();
     }
 
     /**

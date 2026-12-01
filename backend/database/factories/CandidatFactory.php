@@ -16,6 +16,12 @@ class CandidatFactory extends Factory
             'code' => fn (): string => Candidat::genererCode(),
             'parrain_code' => null,
             'derniere_activite_le' => null,
+            'abonne_jusqu_au' => null,
         ];
+    }
+
+    public function abonne(): static
+    {
+        return $this->state(['abonne_jusqu_au' => now()->addMonth()]);
     }
 }

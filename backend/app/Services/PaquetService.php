@@ -36,7 +36,7 @@ class PaquetService
         return Serie::query()
             ->where('statut', StatutSerie::Publiee)
             ->withCount(['questions as questions_publiees_count' => fn (Builder $q) => $q->where('statut', StatutQuestion::Publie)])
-            ->orderBy('ordre')
+            ->orderBy('ordre') // unique : même tri que AccesContenu::position()
             ->get();
     }
 
@@ -66,15 +66,17 @@ class PaquetService
      * ETag du catalogue : change dès qu'une série apparaît, disparaît, change d'ordre, de titre,
      * de nombre de questions ou de version de paquet (pas besoin de calculer les tailles).
      *
+     * $contexte : ce qui varie selon le candidat (accès, abonnement), voir AccesContenu::empreinte().
+     *
      * @param  Collection<int, Serie>  $series
      */
-    public function etagCatalogue(Collection $series): string
+    public function etagCatalogue(Collection $series, string $contexte = ''): string
     {
         $empreinte = $series->map(fn (Serie $serie): string => implode('|', [
             $serie->id, $serie->ordre, $serie->titre, $serie->version_paquet, $serie->getAttribute('questions_publiees_count'),
         ]))->implode("\n");
 
-        return '"catalogue-'.sha1(self::FORMAT."\n".$empreinte).'"';
+        return '"catalogue-'.sha1(self::FORMAT."\n".$contexte."\n".$empreinte).'"';
     }
 
     /**

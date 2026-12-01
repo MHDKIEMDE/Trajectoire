@@ -26,7 +26,7 @@ Contrat d'API pour l'app candidat (PWA / Flutter). Sprint 2 (S2-1, S2-2, S2-3, S
 
 1. **Contenu derrière le jeton candidat.** Catalogue et paquets exigent un jeton (obtenu sans compte, en un appel).
    Cela permet de tracer l'usage, de limiter le débit par candidat et prépare la distinction séries gratuites /
-   payantes (§8.2, plus tard : le paquet d'une série payante renverra 403 si le candidat n'y a pas droit).
+   payantes (§8.2) : voir « Verrouillage commercial » ci-dessous.
 2. **Corrigé en clair dans le paquet** (décision Scrum master). La correction se fait hors ligne sur le téléphone ;
    chiffrer ou masquer le corrigé ne protégerait rien puisque la clé serait dans l'app.
 3. **Identifiants stables** : une question est identifiée par sa référence `Q-000123`, qui ne change jamais
@@ -109,20 +109,52 @@ Séries **publiées**, triées par ordre du parcours.
       "taille_octets": 2123456,
       "taille_json_octets": 48210,
       "taille_images_octets": 2075246,
-      "url_paquet": "https://trajectoire.example/api/v1/series/1/paquet"
+      "url_paquet": "https://trajectoire.example/api/v1/series/1/paquet",
+      "acces": "gratuite",
+      "verrouillee": false,
+      "raison_verrou": null
     }
-  ]
+  ],
+  "meta": {
+    "paiement_en_vigueur": true,
+    "series_gratuites": 3,
+    "abonne": false,
+    "abonne_jusqu_au": null,
+    "examen_final": { "acces": "payante", "verrouille": true }
+  }
 }
 ```
 
 - `nb_questions` : questions publiées uniquement (celles du paquet).
 - `etag` : à comparer avec celui du paquet stocké ; s'il diffère, retélécharger.
 - Tailles approximatives (mises en cache par version) ; les images absentes du disque sont ignorées.
-- En-tête `ETag` sur la réponse ; renvoyer `If-None-Match` → `304`.
+- En-tête `ETag` sur la réponse ; renvoyer `If-None-Match` → `304`. L'ETag intègre l'état du paiement,
+  le nombre de séries gratuites et l'abonnement du candidat : il change dès que l'un d'eux change.
+
+### Verrouillage commercial (§8.2, §12.2)
+
+| Module `paiement` | Séries 1 à N (N = `series_gratuites`) | Séries suivantes | Examen final |
+| --- | --- | --- | --- |
+| `desactive` | `libre` | `libre` | `libre` |
+| `simulation` ou `active`, non abonné | `gratuite` | `payante` → **verrouillée** | `payante` → **verrouillé** |
+| `simulation` ou `active`, abonné | `gratuite` | `abonnement` | `abonnement` |
+
+- Toutes les séries restent **visibles** au catalogue ; une série verrouillée s'affiche avec un cadenas.
+- La position compte parmi les séries **publiées**, dans l'ordre du parcours.
+- Abonnement : `candidats.abonne_jusqu_au` dans le futur (renseigné plus tard par la passerelle de paiement).
+- L'examen final est tiré sur le téléphone : le serveur n'expose que `meta.examen_final`, l'app le respecte.
+- Les résultats déjà obtenus ne sont jamais refusés pour une raison commerciale (`POST /resultats` inchangé).
 
 ## GET /series/{id}/paquet — contenu hors ligne
 
-`404` si la série n'existe pas ou n'est pas publiée. Seules les questions **publiées** y figurent, triées par `ordre`.
+`404` si la série n'existe pas ou n'est pas publiée. `403` si elle est verrouillée pour ce candidat
+(vérifié avant l'ETag : jamais de `304` sur un contenu verrouillé) :
+
+```json
+{ "message": "Cette série est réservée aux abonnés.", "raison": "abonnement_requis", "acces": "payante" }
+```
+
+Seules les questions **publiées** y figurent, triées par `ordre`.
 
 ```json
 {

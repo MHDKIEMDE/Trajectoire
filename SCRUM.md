@@ -162,7 +162,7 @@ Créer un code → télécharger le paquet série 57 → envoyer 2 fois le même
 
 ### Décisions PO attendues pendant le sprint
 - [x] Seuil du badge de série : **83 %** (point ouvert n° 1, tranché le 30 nov. 2026)
-- [ ] Arrondi du seuil (point ouvert n° 2)
+- [x] Arrondi du seuil : **supérieur** — atteindre au moins le % (point ouvert n° 2, tranché le 1er déc. 2026 ; réglage `mode_arrondi` = `ceil`)
 - [x] Séries gratuites : **3** (point ouvert n° 7, tranché le 30 nov. 2026)
 
 ### Décisions PO du 30 nov. 2026
@@ -181,7 +181,7 @@ Créer un code → télécharger le paquet série 57 → envoyer 2 fois le même
 - Transcription et vérification des 10 autres séries (janv. 2027)
 - Stockage images sur Cloudflare R2 + CDN
 - Paiement : interface `PaymentGateway` + pilote simulation, puis agrégateur réel
-  - Bloquer côté serveur le paquet des séries payantes (et l'examen final) pour les non-abonnés quand le paiement est actif (catalogue : drapeau `verrouillee` + raison)
+  - [x] Bloquer côté serveur le paquet des séries payantes (et l'examen final) pour les non-abonnés quand le paiement est actif (catalogue : drapeau `verrouillee` + raison) — fait le 1er déc. 2026, actif aussi en simulation ; abonnement = `candidats.abonne_jusqu_au`
 - Parrainage et partage
 - Statistiques admin (séries les plus ratées, candidats actifs)
 - Module auto-école (dormant) : licences, codes élèves, espace moniteur, note de préparation, facturation par élève actif

@@ -201,7 +201,7 @@ class ParcoursService
      * Examen final réservé aux abonnés (décision PO du 30/11/2026) : il tire des questions
      * dans toutes les séries, payantes comprises. Jamais « gratuite ».
      */
-    private function accesExamenFinal(?int $seriesGratuites, bool $abonne): string
+    public function accesExamenFinal(?int $seriesGratuites, bool $abonne): string
     {
         return match (true) {
             $seriesGratuites === null => self::ACCES_LIBRE,
@@ -210,7 +210,11 @@ class ParcoursService
         };
     }
 
-    private function acces(int $index, ?int $seriesGratuites, bool $abonne): string
+    /**
+     * Accès commercial de la série à la position $index (0 = première du parcours).
+     * Public : le serveur l'applique aussi au catalogue et aux paquets (AccesContenu).
+     */
+    public function acces(int $index, ?int $seriesGratuites, bool $abonne): string
     {
         return match (true) {
             $seriesGratuites === null => self::ACCES_LIBRE,

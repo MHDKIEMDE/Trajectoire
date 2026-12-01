@@ -3,7 +3,9 @@
 namespace App\Http\Resources\V1;
 
 use App\Models\Serie;
+use App\Services\AccesContenu;
 use App\Services\PaquetService;
+use App\Services\ParcoursService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,6 +16,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class SerieCatalogueResource extends JsonResource
 {
+    /** Attribut non persisté posé par CatalogueController (accès du candidat à cette série). */
+    public const ATTRIBUT_ACCES = 'acces_candidat';
+
     /**
      * @return array<string, mixed>
      */
@@ -21,6 +26,8 @@ class SerieCatalogueResource extends JsonResource
     {
         $paquets = app(PaquetService::class);
         $taille = $paquets->taille($this->resource);
+        $acces = (string) ($this->getAttribute(self::ATTRIBUT_ACCES) ?? ParcoursService::ACCES_LIBRE);
+        $verrouillee = AccesContenu::estVerrouille($acces);
 
         return [
             'id' => $this->id,
@@ -36,6 +43,11 @@ class SerieCatalogueResource extends JsonResource
             'taille_json_octets' => $taille['json'],
             'taille_images_octets' => $taille['images'],
             'url_paquet' => route('api.v1.series.paquet', $this->id),
+            /** libre (paiement désactivé) / gratuite / abonnement / payante (non abonné). */
+            'acces' => $acces,
+            /** true : le paquet renverra 403 ; afficher un cadenas. */
+            'verrouillee' => $verrouillee,
+            'raison_verrou' => $verrouillee ? AccesContenu::RAISON_ABONNEMENT_REQUIS : null,
         ];
     }
 }
