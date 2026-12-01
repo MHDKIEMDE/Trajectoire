@@ -176,6 +176,44 @@ Créer un code → télécharger le paquet série 57 → envoyer 2 fois le même
 
 ---
 
+## Sprint 3 — ouvert le 1er déc. 2026 · « Paiement simulé de bout en bout »
+
+**Objectif :** un candidat choisit une offre, paie (simulation ou encaissement manuel), et ses séries payantes se déverrouillent.
+Correspond à la micro-version **0.7** (Paiement) de la feuille de route, avancée.
+
+| # | User story | Pts | Agent |
+| --- | --- | --- | --- |
+| S3-1 | En tant que dev, je veux une interface `PaymentGateway` avec pilotes **simulation** et **manuel** | 3 | API |
+| S3-2 | En tant qu'admin, je veux régler les offres (nom, phrase, prix FCFA, durée en jours, mise en avant) | 2 | Admin |
+| S3-3 | En tant que candidat, je veux choisir une offre, lancer le paiement et suivre son état | 5 | API |
+| S3-4 | En tant que dev, je veux un webhook de confirmation signé et idempotent | 3 | API |
+| S3-5 | En tant qu'admin, je veux voir les paiements, confirmer un encaissement et débloquer un candidat par son code | 3 | Admin |
+| S3-6 | En tant que dev, je veux tester : abonnement ouvre l'accès, expiration le referme, webhook rejoué une seule fois | 3 | QA |
+| | **Total** | **19** | |
+
+### Tâches détaillées
+- [x] `PaymentGateway` + `SimulationGateway` (webhook HMAC) + `ManuelGateway` ; `Passerelles` choisit selon le module paiement
+- [x] Tables `offres` (seeder des 3 offres PO) et `paiements` (copie nom / montant / durée, référence `PAY-…`)
+- [x] `AbonnementService` : démarrer (réutilise l'attente), confirmer (idempotent, verrou de ligne, prolonge depuis la fin en cours), échouer, déblocage manuel
+- [x] API : `GET /offres`, `POST /abonnements`, `GET /abonnements/{reference}`, `POST /paiements/webhook/{pilote}`
+- [x] Admin : ressource Offres, ressource Paiements (confirmer un encaissement, « Débloquer un candidat » par code)
+- [x] Tests : 33 (service, API de bout en bout, webhook rejoué / mal signé / montant faux, admin)
+- [x] `docs/api.md`, `.env.example`
+
+### Décisions PO du 1er déc. 2026
+- Offres affichées en **jours** (pas « semaine » / « mois ») avec le **prix par jour** et une offre mise en avant :
+  - **Pass 7 jours** — 1 000 FCFA — « Pour réviser juste avant l'examen »
+  - **Pass 30 jours** — 2 500 FCFA — « Toutes les séries pendant un mois »
+  - **Pass Examen** ⭐ — 5 000 FCFA, 90 jours — « 3 mois pour préparer ton permis tranquillement »
+- « Pas de prélèvement automatique » affiché ; l'abonnement suit le **code** du candidat.
+- Pilote **manuel** : encaissement Orange Money / Moov / Wave par le PO, déblocage dans l'admin par le code — permet de vendre avant l'agrégateur (pas encore d'IFU / RCCM, §12.3).
+- Agrégateur réel : à choisir plus tard (accepte un particulier avec KYC) ; ajouté comme nouveau pilote.
+
+### Démo de fin de sprint
+Paiement en simulation → webhook → candidat abonné → série 4 déverrouillée au catalogue ; puis déblocage manuel d'un autre code depuis l'admin.
+
+---
+
 ## Backlog (sprints suivants)
 
 - Transcription et vérification des 10 autres séries (janv. 2027)

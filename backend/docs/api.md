@@ -281,6 +281,65 @@ Voir la documentation de l'agent Réglages pour le détail.
 
 ---
 
+## Abonnement (Sprint 3)
+
+| Méthode | Chemin | Auth | Rôle |
+| --- | --- | --- | --- |
+| `GET` | `/offres` | jeton candidat | offres proposées + prix par jour |
+| `POST` | `/abonnements` | jeton candidat | lancer un paiement pour une offre |
+| `GET` | `/abonnements/{reference}` | jeton candidat | état d'un paiement (le sien uniquement) |
+| `POST` | `/paiements/webhook/{pilote}` | signature du pilote | notification de l'agrégateur |
+
+**Pilotes** (choisis selon le module `paiement`) : `desactive` → aucun paiement (409) ; `simulation` → pilote
+`simulation` (aucun argent) ; `active` → `PAIEMENT_PILOTE` (`manuel` tant qu'aucun agrégateur n'est branché :
+le candidat envoie l'argent par mobile money avec sa référence, un admin confirme dans le back-office).
+
+**Règles** : un paiement confirmé ajoute sa durée à la fin de l'abonnement en cours (ou à maintenant s'il est
+expiré) ; confirmer est idempotent (webhook rejoué = aucun effet) ; relancer la même offre réutilise le paiement
+en attente ; pas de prélèvement automatique.
+
+### GET /offres
+
+```json
+{
+  "data": [
+    { "code": "pass_7_jours", "nom": "Pass 7 jours", "accroche": "Pour réviser juste avant l'examen",
+      "prix_fcfa": 1000, "duree_jours": 7, "prix_par_jour_fcfa": 143, "mise_en_avant": false },
+    { "code": "pass_examen", "nom": "Pass Examen", "accroche": "3 mois pour préparer ton permis tranquillement",
+      "prix_fcfa": 5000, "duree_jours": 90, "prix_par_jour_fcfa": 56, "mise_en_avant": true }
+  ],
+  "meta": { "paiement_en_vigueur": true, "pilote": "manuel", "prelevement_automatique": false,
+            "abonne": false, "abonne_jusqu_au": null }
+}
+```
+
+### POST /abonnements
+
+Corps : `{"offre": "pass_examen"}`. `201` (nouveau) ou `200` (paiement en attente réutilisé) ; `409`
+`{"raison": "paiement_desactive"}` ; `422` offre inconnue ou retirée.
+
+```json
+{
+  "data": {
+    "reference": "PAY-01JDX4K2MZ", "offre": "Pass Examen", "montant_fcfa": 5000, "duree_jours": 90,
+    "pilote": "manuel", "statut": "en_attente", "confirme_le": null, "abonne_jusqu_au": null,
+    "instructions": { "type": "manuel", "url": null,
+      "message": "Envoie 5000 FCFA par Orange Money, Moov Money ou Wave au 70 00 00 00, en indiquant la référence PAY-01JDX4K2MZ. Ton accès est débloqué dès réception." },
+    "cree_le": "2026-12-01T10:00:00+00:00"
+  }
+}
+```
+
+`GET /abonnements/{reference}` renvoie la même forme, sans `instructions`. Quand `statut` passe à `confirme`,
+`abonne_jusqu_au` donne la date à afficher (« Valable jusqu'au … ») ; recharger alors le catalogue (son ETag change).
+
+### POST /paiements/webhook/simulation
+
+Corps `{"reference": "PAY-…", "statut": "confirme"|"echoue", "transaction": "SIM-…", "montant": 5000}`,
+en-tête `X-Signature` = HMAC-SHA256 hexadécimal du corps brut avec `PAIEMENT_SIMULATION_SECRET`.
+Réponses : `200 {"reference", "statut"}` · `401` signature invalide · `404` référence inconnue · `422` montant
+différent (rien n'est appliqué). Traité même si le module a été désactivé entre-temps (l'argent est reçu).
+
 ## Démo (curl)
 
 ```bash

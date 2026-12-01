@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ThemeSeeder::class,
             CategoriePermisSeeder::class,
+            OffreSeeder::class,
         ]);
 
         if (app()->environment('local')) {

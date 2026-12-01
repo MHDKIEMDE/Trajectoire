@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AbonnementController;
 use App\Http\Controllers\Api\V1\CandidatController;
 use App\Http\Controllers\Api\V1\CatalogueController;
 use App\Http\Controllers\Api\V1\PaquetController;
 use App\Http\Controllers\Api\V1\ReglagesController;
 use App\Http\Controllers\Api\V1\ResultatController;
+use App\Http\Controllers\Api\V1\WebhookPaiementController;
 use App\Http\Middleware\AuthentifierCandidat;
 use Illuminate\Support\Facades\Route;
 
@@ -32,5 +34,15 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             ->whereNumber('serie')
             ->name('series.paquet');
         Route::post('resultats', [ResultatController::class, 'store'])->name('resultats.store');
+
+        // --- Section Abonnement (Sprint 3) ---
+        Route::get('offres', [AbonnementController::class, 'offres'])->name('offres');
+        Route::post('abonnements', [AbonnementController::class, 'demarrer'])->name('abonnements.store');
+        Route::get('abonnements/{reference}', [AbonnementController::class, 'show'])->name('abonnements.show');
     });
+
+    // Webhooks des agrégateurs : pas de jeton candidat, authentification par signature (pilote).
+    Route::post('paiements/webhook/{pilote}', WebhookPaiementController::class)
+        ->middleware('throttle:60,1')
+        ->name('paiements.webhook');
 });

@@ -145,6 +145,14 @@ class Candidat extends Model implements AuthenticatableContract
     }
 
     /**
+     * @return HasMany<Paiement, $this>
+     */
+    public function paiements(): HasMany
+    {
+        return $this->hasMany(Paiement::class);
+    }
+
+    /**
      * @return HasMany<Resultat, $this>
      */
     public function resultats(): HasMany
