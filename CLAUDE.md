@@ -34,6 +34,8 @@ php artisan trajectoire:import-panneaux ../contenu/panneaux/panneaux.csv --image
 ```
 Préparation des images d'une série (macOS, Swift/PDFKit, depuis la racine) : `outils/preparer-serie.sh contenu/sources/serie-55.pdf contenu/serie-55` rend les pages brutes dans `<sortie>/pages/` (pour lire les corrigés encadrés) et écrit les images nettoyées `images/qNN.jpg` (page N+1 = question N ; cadres rouges du corrigé effacés). Une ligne « ATTENTION » ou « AUCUN » = page à vérifier à l'œil ; supprimer l'image d'une diapo cassée ou en doublon.
 
+Transcription : `contenu/serie-NN/questions.py` (hors dépôt) → `python3 -I outils/ecrire-csv.py contenu/serie-NN/questions.py contenu/serie-NN/serieNN.csv`.
+
 L'import de série est idempotent (même référence `Q-000123` = mise à jour) et crée les questions en **brouillon**. Gabarit : `docs/gabarit-import.csv`. `ordre` d'une série = numéro de la série source (57 → 57).
 
 Doc OpenAPI générée (Scramble) : `/docs/api` (libre en `APP_ENV=local`).
