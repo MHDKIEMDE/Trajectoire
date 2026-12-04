@@ -1,2 +1,7 @@
 # Contenu sous droits (diapos PROGRES AUTO-ECOLE / ECOLAUTO) : hors dépôt
 /contenu/
+/Series.zip
+
+# Graphe graphify (régénérable) et fichiers macOS
+/graphify-out/
+.DS_Store

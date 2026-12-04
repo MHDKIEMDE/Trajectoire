@@ -214,6 +214,19 @@ Paiement en simulation → webhook → candidat abonné → série 4 déverrouil
 
 ---
 
+## Contenu — 1er déc. 2026 · « Series.zip »
+
+Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX », rangées hors dépôt dans `contenu/sources/`. Les **corrigés officiels** sont les réponses encadrées en rouge sur les diapos (point ouvert n° 5 réglé). Une diapo peut venir d'une autre série Ecolauto : c'est normal, le PDF fait foi.
+
+- [x] Série 57 vérifiée contre les cadres rouges : 12 corrigés sur 40 rectifiés (Q4, 8, 13, 16, 18, 20, 21, 24, 25, 26, 32, 33), explications réécrites, ré-importée — détail dans `contenu/serie-57/doutes.md`
+- [x] Table de référence des panneaux : 523 panneaux (code, nom, signification, dessin) extraits du PDF → `contenu/panneaux/` ; commande `php artisan trajectoire:import-panneaux contenu/panneaux/panneaux.csv --images=contenu/panneaux/images [--ecraser]` (un panneau existant garde son nom réécrit, reçoit son dessin s'il n'en a pas) ; 5 tests
+- [ ] 132 noms de panneaux tronqués (texte officiel long, ex. panonceaux M) : à réécrire en nom court
+- [x] Ordre du parcours (décision PO du 1er déc. 2026) : séries rangées par numéro croissant, la 57 en dernier ; `ordre` = numéro de la série source (57 → 57), les séries 40 à 47 pourront s'intercaler sans renumérotation
+- [ ] Place de la série PL dans le parcours : à décider
+- [ ] Transcription des séries 48 à 56 et PL (même format que la 57 : CSV + images + `doutes.md`)
+
+---
+
 ## Backlog (sprints suivants)
 
 - Transcription et vérification des 10 autres séries (janv. 2027)
