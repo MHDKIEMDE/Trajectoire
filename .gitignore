@@ -5,3 +5,6 @@
 # Graphe graphify (régénérable) et fichiers macOS
 /graphify-out/
 .DS_Store
+
+# Binaires compilés des outils
+/outils/.bin/
