@@ -223,7 +223,9 @@ Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX �
 - [ ] 132 noms de panneaux tronqués (texte officiel long, ex. panonceaux M) : à réécrire en nom court
 - [x] Ordre du parcours (décision PO du 1er déc. 2026) : séries rangées par numéro croissant, la 57 en dernier ; `ordre` = numéro de la série source (57 → 57), les séries 40 à 47 pourront s'intercaler sans renumérotation
 - [ ] Place de la série PL dans le parcours : à décider
-- [ ] Transcription des séries 48 à 56 et PL (même format que la 57 : CSV + images + `doutes.md`)
+- [x] Série 56 transcrite (4 déc. 2026) : 39 questions importées en brouillon, corrigés relevés sur les cadres rouges ; images recadrées et cadres rouges effacés (les diapos 56 montrent le corrigé) — doutes dans `contenu/serie-56/doutes.md`
+- [ ] Série 56, **Q3 manquante** : page 4 du PDF cassée (carré « A » seul) — retrouver la diapo
+- [ ] Transcription des séries 48 à 55 et PL (même format que la 57 : CSV + images + `doutes.md`)
 
 ---
 
