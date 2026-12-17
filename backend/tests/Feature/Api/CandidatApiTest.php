@@ -106,3 +106,9 @@ it('exige un jeton candidat sur les routes de contenu', function (string $method
     ['GET', '/api/v1/series/1/paquet'],
     ['POST', '/api/v1/resultats'],
 ]);
+
+it('répond 401 en JSON sans en-tête Accept, sans rediriger vers une page de connexion', function () {
+    $this->get('/api/v1/catalogue')
+        ->assertUnauthorized()
+        ->assertJson(['message' => 'Unauthenticated.']);
+});

@@ -8,7 +8,7 @@ Contrat d'API pour l'app candidat (PWA / Flutter). Sprint 2 (S2-1, S2-2, S2-3, S
   Accès libre quand `APP_ENV=local` ; ailleurs, réservé aux comptes admin connectés au back-office (gate `viewApiDocs`).
 - **Authentification** : jeton Sanctum de **candidat**, `Authorization: Bearer <jeton>`. Les comptes admin (`User`) ne
   peuvent pas appeler les routes candidat.
-- **Erreurs** : `401` jeton absent/invalide, `404` ressource absente, `422` validation (`{"message", "errors": {champ: [..]}}`),
+- **Erreurs** : `401` jeton absent/invalide (toujours en JSON, même sans en-tête `Accept`), `404` ressource absente, `422` validation (`{"message", "errors": {champ: [..]}}`),
   `429` trop de requêtes (en-tête `Retry-After`).
 
 | Méthode | Chemin | Auth | Limite de débit |
