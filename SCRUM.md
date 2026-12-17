@@ -228,7 +228,8 @@ Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX �
 - [x] Série 55 transcrite (4 déc. 2026) : 39 questions importées en brouillon — doutes dans `contenu/serie-55/doutes.md`
 - [ ] Série 55, **Q2 manquante** : la page 3 du PDF est un doublon de la diapo 12 — retrouver la diapo
 - [x] Outils de préparation des images (`outils/preparer-serie.sh`) : rendu des pages du PDF, recadrage, effacement automatique des cadres rouges du corrigé, alerte s'il reste du rose ; images de la 56 régénérées et ré-importées
-- [ ] Transcription des séries 48 à 54 et PL (même format que la 57 : CSV + images + `doutes.md`)
+- [x] Série 54 transcrite (10 déc. 2026, importée le 17 déc.) : 40 questions importées en brouillon, série complète — doutes dans `contenu/serie-54/doutes.md`
+- [ ] Transcription des séries 48 à 53 et PL (même format que la 57 : CSV + images + `doutes.md`)
 
 ---
 
