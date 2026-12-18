@@ -235,7 +235,8 @@ Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX �
 - [x] Série 50 transcrite (18 déc. 2026) : 40 questions importées en brouillon, série complète ; cadre de Q40 effacé à la main — doutes dans `contenu/serie-50/doutes.md`
 - [x] Série 49 transcrite (18 déc. 2026) : 39 questions importées en brouillon ; **Q20 absente du PDF** (diapo Q19 en double) — doutes dans `contenu/serie-49/doutes.md`
 - [x] Série 48 transcrite (18 déc. 2026) : 38 questions importées en brouillon ; **Q3 et Q14 absentes du PDF** (pages blanches) ; corrigés entourés d'ellipses effacés par script — doutes dans `contenu/serie-48/doutes.md`
-- [ ] Transcription de la série PL (même format que la 57 : CSV + images + `doutes.md`)
+- [x] Série PL transcrite (18 déc. 2026) : 40 questions (3 sous-séries C1/C2/C3), catégorie C, CSV + images prêts — **non importée** en attendant la décision sur sa place dans le parcours ; doutes dans `contenu/serie-pl/doutes.md`
+- [ ] Import de la série PL (après décision PO sur sa place dans le parcours)
 
 ---
 
