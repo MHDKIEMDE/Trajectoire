@@ -1,0 +1,41 @@
+code,nom,signification,image,famille
+A1a,Virage à droite,La route tourne à droite. Ralentis avant le virage et reste bien sur ta droite.,trj-A1a.png,Danger
+A1b,Virage à gauche,La route tourne à gauche. Ralentis avant le virage et ne coupe pas la voie d'en face.,trj-A1b.png,Danger
+A1c,"Plusieurs virages, le premier à droite","Des virages se suivent, et le premier tourne à droite. Garde une vitesse basse jusqu'au dernier.",trj-A1c.png,Danger
+A2b,Dos-d'âne,"Un ralentisseur est posé sur la route. Freine avant de l'atteindre, pas dessus.",trj-A2b.png,Danger
+A3,Route qui se rétrécit,La route devient plus étroite des deux côtés. Ralentis et prépare-toi à croiser avec moins de place.,trj-A3.png,Danger
+A4,Route glissante,"Les pneus peuvent perdre leur adhérence, surtout sous la pluie. Roule doucement, sans coup de frein ni coup de volant.",trj-A4.png,Danger
+A7,Passage à niveau avec barrières,Tu vas traverser une voie ferrée protégée par des barrières. Arrête-toi si elles sont baissées ou en mouvement.,trj-A7.png,Danger
+A8,Passage à niveau sans barrière,"Tu vas traverser une voie ferrée sans barrière. Ralentis, regarde et écoute des deux côtés avant de passer.",trj-A8.png,Danger
+A13a,Enfants,"Des enfants passent souvent ici, par exemple près d'une école. Ralentis : ils peuvent traverser en courant.",trj-A13a.png,Danger
+A13b,Passage pour piétons annoncé,Un passage pour piétons arrive. Ralentis et prépare-toi à laisser traverser.,trj-A13b.png,Danger
+A14,Autre danger,Un danger sans panneau spécial t'attend. Une plaque sous le panneau précise souvent lequel.,trj-A14.png,Danger
+A15a1,Animaux d'élevage,"Des bœufs, des moutons ou d'autres animaux d'élevage peuvent traverser. Ralentis et laisse passer le troupeau.",trj-A15a1.png,Danger
+A17,Feux tricolores annoncés,Des feux tricolores arrivent. Ralentis pour pouvoir t'arrêter si le feu change.,trj-A17.png,Danger
+A18,Route à double sens,"À partir d'ici, des véhicules arrivent aussi en face. Reste à droite et dépasse avec prudence.",trj-A18.png,Danger
+AB1,Priorité à droite,"Au prochain carrefour, tu laisses passer les véhicules qui viennent de ta droite.",trj-AB1.png,Priorité
+AB2,Priorité au prochain carrefour,Tu as la priorité au prochain carrefour seulement. Reste attentif : un autre conducteur peut se tromper.,trj-AB2.png,Priorité
+AB3a,Cédez le passage,Tu laisses passer les véhicules de la route que tu rejoins. Tu t'arrêtes seulement si quelqu'un arrive.,trj-AB3a.png,Priorité
+AB4,Stop,"Tu t'arrêtes complètement, même si la route semble vide. Tu laisses passer, puis tu repars.",trj-AB4.png,Priorité
+AB6,Route prioritaire,"Tu as la priorité à tous les carrefours, jusqu'au panneau de fin de priorité.",trj-AB6.png,Priorité
+AB7,Fin de route prioritaire,"Ta priorité s'arrête ici. Au prochain carrefour, suis les panneaux ou applique la priorité à droite.",trj-AB7.png,Priorité
+AB25,Rond-point annoncé,Un carrefour où l'on tourne autour d'une place arrive. Ralentis et prépare-toi à céder le passage.,trj-AB25.png,Priorité
+B0,Circulation interdite,"Aucun véhicule ne peut circuler ici, dans un sens comme dans l'autre.",trj-B0.png,Interdiction
+B1,Sens interdit,Tu ne peux pas entrer de ce côté de la rue. Des véhicules peuvent arriver en face.,trj-B1.png,Interdiction
+B2a,Interdit de tourner à gauche,"Au prochain carrefour, tu ne peux pas tourner à gauche.",trj-B2a.png,Interdiction
+B2b,Interdit de tourner à droite,"Au prochain carrefour, tu ne peux pas tourner à droite.",trj-B2b.png,Interdiction
+B3,Interdit de dépasser,Tu restes derrière les voitures et les autres véhicules à moteur. Un deux-roues peut être dépassé si tu as la place.,trj-B3.png,Interdiction
+B6a1,Stationnement interdit,"Tu ne peux pas te garer ici. Un arrêt très court, pour déposer quelqu'un, reste permis.",trj-B6a1.png,Interdiction
+B6d,Arrêt et stationnement interdits,"Tu ne peux ni te garer ni t'arrêter, même pour quelques secondes.",trj-B6d.png,Interdiction
+B9a,Interdit aux piétons,Les personnes à pied ne peuvent pas passer ici.,trj-B9a.png,Interdiction
+B9b,Interdit aux vélos,Les personnes à vélo ne peuvent pas passer ici.,trj-B9b.png,Interdiction
+B14,Vitesse limitée,"Le nombre écrit est la vitesse à ne pas dépasser, en kilomètres par heure. Ici : 50 km/h.",trj-B14.png,Interdiction
+B31,Fin des interdictions,Les interdictions annoncées avant pour les véhicules en mouvement s'arrêtent ici. Les règles normales reprennent.,trj-B31.png,Interdiction
+B21-1,Obligation d'aller à droite,Tu dois tourner à droite avant le panneau. Les autres directions sont interdites.,trj-B21-1.png,Obligation
+B21-2,Obligation d'aller à gauche,Tu dois tourner à gauche avant le panneau. Les autres directions sont interdites.,trj-B21-2.png,Obligation
+B21b,Obligation d'aller tout droit,"Au prochain carrefour, tu continues tout droit. Tu ne peux pas tourner.",trj-B21b.png,Obligation
+B22a,Piste cyclable obligatoire,Les vélos doivent rouler sur cette piste. Les voitures n'y circulent pas et ne s'y garent pas.,trj-B22a.png,Obligation
+C1a,Parking,Tu peux garer ton véhicule ici. Regarde si une plaque donne des conditions.,trj-C1a.png,Indication
+C12,Rue à sens unique,Tous les véhicules roulent dans le même sens que toi. Personne ne doit arriver en face.,trj-C12.png,Indication
+C13a,Voie sans issue,La rue est fermée au bout. Tu devras faire demi-tour pour ressortir.,trj-C13a.png,Indication
+C20a,Passage pour piétons,Le passage pour piétons est ici. Laisse traverser les personnes engagées ou qui vont s'engager.,trj-C20a.png,Indication

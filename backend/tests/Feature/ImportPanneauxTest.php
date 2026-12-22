@@ -97,3 +97,29 @@ it('n\'importe rien si une ligne est invalide', function () {
     expect(Panneau::count())->toBe(0);
     Storage::disk('public')->assertMissing('panneaux/B14.png');
 });
+
+it('garde l\'image existante sans --remplacer-images et la remplace avec', function () {
+    Storage::disk('public')->put('panneaux/ancien.png', 'ancien');
+    Panneau::create(['code' => 'B14', 'nom' => 'Vitesse', 'signification' => 'Limite.', 'image' => 'panneaux/ancien.png']);
+    $csv = csvPanneaux($this->dossier, [['B14', 'Autre', 'Autre.', 'B14.png']]);
+    $options = ['fichier' => $csv, '--images' => $this->dossier.'/images'];
+
+    $this->artisan('trajectoire:import-panneaux', $options)->assertSuccessful();
+    expect(Panneau::sole()->image)->toBe('panneaux/ancien.png');
+
+    $this->artisan('trajectoire:import-panneaux', [...$options, '--remplacer-images' => true])->assertSuccessful();
+    expect(Panneau::sole()->image)->toBe('panneaux/B14.png')
+        ->and(Panneau::sole()->nom)->toBe('Vitesse');
+    Storage::disk('public')->assertExists(['panneaux/ancien.png', 'panneaux/B14.png']);
+});
+
+it('met à jour le fichier quand un dessin du même nom a changé', function () {
+    $csv = csvPanneaux($this->dossier, [['B14', 'Vitesse', 'Limite.', 'B14.png']]);
+    $options = ['fichier' => $csv, '--images' => $this->dossier.'/images', '--remplacer-images' => true];
+    $this->artisan('trajectoire:import-panneaux', $options)->assertSuccessful();
+
+    file_put_contents($this->dossier.'/images/B14.png', 'nouveau-dessin');
+    $this->artisan('trajectoire:import-panneaux', $options)->assertSuccessful();
+
+    expect(Storage::disk('public')->get('panneaux/B14.png'))->toBe('nouveau-dessin');
+});

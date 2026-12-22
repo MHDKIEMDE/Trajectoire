@@ -13,6 +13,8 @@ Documents de référence (racine) :
 
 `contenu/` est **hors dépôt** (diapos sous droits PROGRES AUTO-ECOLE / ECOLAUTO) : sources PDF, CSV transcrits par série (`contenu/serie-57/serie57.csv` + `images/` + `doutes.md`), table des panneaux. Ne jamais le committer. Les corrigés officiels sont les réponses encadrées en rouge sur les diapos ; une diapo d'une autre série dans un PDF est normale.
 
+`contenu-original/` est **dans le dépôt** : questions et dessins créés pour le projet, seuls publiables (décision PO du 22 déc. 2026). `ecrire.py` et `dessiner.py` y génèrent les CSV et les images. Ne jamais y mettre ni paraphraser une diapo protégée.
+
 ## Commandes (depuis `backend/`)
 
 ```sh
@@ -31,6 +33,7 @@ Commandes métier :
 php artisan trajectoire:admin                   # crée un compte back-office /admin
 php artisan trajectoire:import <fichier.csv|xlsx> --serie=57 --images=<dossier> [--auteur=]
 php artisan trajectoire:import-panneaux ../contenu/panneaux/panneaux.csv --images=../contenu/panneaux/images [--ecraser]
+php artisan trajectoire:import-panneaux ../contenu-original/panneaux/panneaux.csv --images=../contenu-original/panneaux/images --ecraser --remplacer-images
 ```
 Préparation des images d'une série (macOS, Swift/PDFKit, depuis la racine) : `outils/preparer-serie.sh contenu/sources/serie-55.pdf contenu/serie-55` rend les pages brutes dans `<sortie>/pages/` (pour lire les corrigés encadrés) et écrit les images nettoyées `images/qNN.jpg` (page N+1 = question N ; cadres rouges du corrigé effacés). Une ligne « ATTENTION » ou « AUCUN » = page à vérifier à l'œil ; supprimer l'image d'une diapo cassée ou en doublon.
 

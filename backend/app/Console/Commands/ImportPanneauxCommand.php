@@ -13,14 +13,16 @@ use Illuminate\Support\Facades\Storage;
  * Source : contenu/panneaux/panneaux.csv, extrait de « TOUS LES PANNEAUX ».
  * Un panneau déjà présent garde son nom et sa signification (souvent réécrits
  * pour les candidats lors de l'import d'une série) sauf avec --ecraser ;
- * son image n'est ajoutée que s'il n'en a pas.
+ * son image n'est ajoutée que s'il n'en a pas, sauf avec --remplacer-images
+ * (l'ancien fichier reste sur le disque).
  */
 class ImportPanneauxCommand extends Command
 {
     protected $signature = 'trajectoire:import-panneaux
         {fichier : Fichier .csv (colonnes : code, nom, signification, image)}
         {--images= : Dossier contenant les images citées dans la colonne « image »}
-        {--ecraser : Remplace aussi le nom et la signification des panneaux existants}';
+        {--ecraser : Remplace aussi le nom et la signification des panneaux existants}
+        {--remplacer-images : Remplace aussi l\'image des panneaux existants}';
 
     protected $description = 'Importe ou complète la table de référence des panneaux.';
 
@@ -60,6 +62,7 @@ class ImportPanneauxCommand extends Command
         }
 
         $ecraser = (bool) $this->option('ecraser');
+        $remplacerImages = (bool) $this->option('remplacer-images');
         $disque = Storage::disk(self::DISQUE);
         $compteurs = ['crees' => 0, 'maj' => 0, 'inchanges' => 0, 'images' => 0];
         $fichiersCrees = [];
@@ -77,12 +80,21 @@ class ImportPanneauxCommand extends Command
                     $panneau->signification = $ligne['signification'];
                 }
 
-                if ($ligne['image'] !== null && $dossierImages !== null && blank($panneau->image)) {
+                if ($ligne['image'] !== null && $dossierImages !== null && ($remplacerImages || blank($panneau->image))) {
                     $cible = self::DOSSIER.'/'.$ligne['image'];
-                    $disque->put($cible, (string) file_get_contents($dossierImages.DIRECTORY_SEPARATOR.$ligne['image']));
-                    $fichiersCrees[] = $cible;
-                    $panneau->image = $cible;
-                    $compteurs['images']++;
+                    $contenu = (string) file_get_contents($dossierImages.DIRECTORY_SEPARATOR.$ligne['image']);
+                    $existe = $disque->exists($cible);
+
+                    if (! $existe || $disque->get($cible) !== $contenu) {
+                        $disque->put($cible, $contenu);
+                        if (! $existe) {
+                            $fichiersCrees[] = $cible;
+                        }
+                    }
+                    if ($panneau->image !== $cible) {
+                        $panneau->image = $cible;
+                        $compteurs['images']++;
+                    }
                 }
 
                 if ($nouveau) {

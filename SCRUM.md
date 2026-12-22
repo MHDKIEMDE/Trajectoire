@@ -270,7 +270,9 @@ Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX �
   5. Rappels de révision (rythme de révision prévu ; notifications locales à concevoir avec l'app Flutter)
 - Contenu original (décision PO du 22 déc. 2026) :
   - [x] Licence des panneaux vérifiée (22 déc. 2026) : le PDF reçu ne donne ni origine ni licence, donc dessins et textes de la table `panneaux` **à remplacer avant publication**. Wikimedia Commons a les principaux panneaux en CC BY-SA (usage commercial permis, auteur à citer, même licence pour les versions modifiées)
-  - [ ] Remplacer les dessins (Commons avec crédits, ou dessins originaux) et réécrire noms et significations, en commençant par les plus courants
+  - [x] 40 panneaux courants redessinés et réécrits (22 déc. 2026), 5 familles (danger, priorité, interdiction, obligation, indication) : `contenu-original/panneaux/` (dans le dépôt), importés avec `--ecraser --remplacer-images` ; fichiers `trj-<code>.png`
+  - [ ] Faire relire les 40 textes par un moniteur
+  - [ ] Remplacer ou retirer les autres panneaux de la table (dessins et textes du PDF) avant publication
   - Source officielle des règles : décret n°2003-418 du 12 août 2003 (contraventions routières) ; modifications éventuelles à vérifier. Exemple d'écart avec les diapos françaises : stationnement abusif après 3 jours en agglomération, 7 jours en rase campagne (art. 4)
   - Rédiger des questions originales par thème à partir du code de la route burkinabè, puis validation par un moniteur
   - Prendre des photos au Burkina (plaques et visages floutés), droits détenus par le projet
