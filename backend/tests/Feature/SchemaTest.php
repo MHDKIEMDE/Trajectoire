@@ -19,18 +19,18 @@ it('crée toutes les tables du schéma', function () {
     }
 });
 
-it('remplit les 12 thèmes du §9.6 et les catégories provisoires', function () {
+it('remplit les 12 thèmes du §9.6 et les 9 catégories de permis de la loi', function () {
     $this->seed();
 
     expect(Theme::orderBy('ordre')->pluck('nom')->all())->toBe(ThemeSeeder::THEMES)
-        ->and(CategoriePermis::pluck('code')->sort()->values()->all())->toBe(['A', 'B', 'C', 'D', 'E']);
+        ->and(CategoriePermis::pluck('code')->sort()->values()->all())->toBe(['A', 'A1', 'B', 'B1', 'BCD', 'C', 'D', 'E', 'F']);
 });
 
 it('peut relancer les seeders sans doublon', function () {
     $this->seed();
     $this->seed();
 
-    expect(Theme::count())->toBe(12)->and(CategoriePermis::count())->toBe(5);
+    expect(Theme::count())->toBe(12)->and(CategoriePermis::count())->toBe(9);
 });
 
 it('génère une référence stable Q-000001, Q-000002…', function () {

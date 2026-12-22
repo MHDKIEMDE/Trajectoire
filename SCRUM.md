@@ -98,7 +98,7 @@ Import de la série 57 → 40 questions visibles dans l'admin → correction d'u
 ### Dépendances PO (à fournir avant / pendant le sprint)
 - [ ] PDF de la série 57
 - [ ] Corrigés existants (format ? — point ouvert n° 5)
-- [ ] Liste des catégories de permis au Burkina (point ouvert n° 6)
+- [x] Liste des catégories de permis au Burkina (point ouvert n° 6, réglé le 22 déc. 2026) : A1, A, B1, B, C, D, E, F, BCD — loi n°005-2018/AN du 19 avril 2018, art. 5 ; seeder mis à jour
 
 ---
 
