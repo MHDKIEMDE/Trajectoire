@@ -95,6 +95,11 @@ class Reglages
         return (int) $this->valeur(CleReglage::SeriesGratuites);
     }
 
+    public function messageMiniTest(): string
+    {
+        return (string) $this->valeur(CleReglage::MessageMiniTest);
+    }
+
     /**
      * @throws ValidationException
      */
@@ -180,6 +185,7 @@ class Reglages
             'numeric' => 'Le champ :attribute doit être un nombre.',
             'string' => 'Le champ :attribute doit être un texte.',
             'between' => 'Le champ :attribute doit être compris entre :min et :max.',
+            'max' => 'Le champ :attribute ne doit pas dépasser :max caractères.',
             'decimal' => 'Le champ :attribute accepte au plus 2 décimales.',
             'in' => 'La valeur du champ :attribute est invalide.',
         ];

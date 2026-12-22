@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Questions\Tables;
 
 use App\Enums\StatutQuestion;
+use App\Filament\Resources\Questions\Actions\ActionsMiniTest;
 use App\Filament\Resources\Questions\Actions\ActionsStatut;
 use App\Models\Question;
 use App\Models\QuestionImage;
@@ -12,6 +13,8 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -62,6 +65,10 @@ class QuestionsTable
                     ->label('Statut')
                     ->badge()
                     ->sortable(),
+                IconColumn::make('mini_test')
+                    ->label('Mini-test')
+                    ->boolean()
+                    ->toggleable(),
                 TextColumn::make('updated_at')
                     ->label('Modifiée le')
                     ->dateTime('d/m/Y H:i')
@@ -92,6 +99,10 @@ class QuestionsTable
                     ->label('Sans image')
                     ->toggle()
                     ->query(fn (Builder $query) => $query->whereDoesntHave('imageActive')),
+                Filter::make('mini_test')
+                    ->label('Dans le mini-test')
+                    ->toggle()
+                    ->query(fn (Builder $query) => $query->where('mini_test', true)),
                 SelectFilter::make('repere')
                     ->label('Panneau / indice')
                     ->options([
@@ -113,6 +124,10 @@ class QuestionsTable
                 ActionGroup::make(ActionsStatut::unitaires())
                     ->label('Statut')
                     ->tooltip('Changer le statut'),
+                ActionGroup::make(ActionsMiniTest::unitaires())
+                    ->label('Mini-test')
+                    ->icon(Heroicon::OutlinedSparkles)
+                    ->tooltip('Mini-test public'),
             ])
             ->toolbarActions([
                 ...ActionsStatut::groupees(),

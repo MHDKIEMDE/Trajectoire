@@ -10,6 +10,7 @@ use App\Services\Reglages;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
@@ -86,6 +87,15 @@ class GererReglages extends Page
                         self::entier(CleReglage::SeriesGratuites)
                             ->suffix('séries')
                             ->helperText('Décision PO : 3 séries gratuites.'),
+                    ]),
+                Section::make('Mini-test public')
+                    ->schema([
+                        Textarea::make(CleReglage::MessageMiniTest->value)
+                            ->label(CleReglage::MessageMiniTest->libelle())
+                            ->helperText('Affiché avec le score, réussi ou non.')
+                            ->rules(CleReglage::MessageMiniTest->regles())
+                            ->rows(3)
+                            ->required(),
                     ]),
                 Section::make('Modules dormants')
                     ->description('Simulation : fausse auto-école, faux élèves, faux paiements, pour les tests et démonstrations.')

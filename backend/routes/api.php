@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AbonnementController;
 use App\Http\Controllers\Api\V1\CandidatController;
 use App\Http\Controllers\Api\V1\CatalogueController;
+use App\Http\Controllers\Api\V1\MiniTestController;
 use App\Http\Controllers\Api\V1\PaquetController;
 use App\Http\Controllers\Api\V1\ReglagesController;
 use App\Http\Controllers\Api\V1\ResultatController;
@@ -18,6 +19,14 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.v1.')->group(function () {
     // --- Section Réglages (agent Réglages, S2-4/S2-5) ---
     Route::get('reglages', ReglagesController::class)->name('reglages');
+
+    // --- Mini-test public, sans code candidat ---
+    Route::get('mini-test', [MiniTestController::class, 'show'])
+        ->middleware('throttle:mini-test')
+        ->name('mini-test.show');
+    Route::post('mini-test/essais', [MiniTestController::class, 'store'])
+        ->middleware('throttle:mini-test-envoi')
+        ->name('mini-test.store');
 
     // --- Section API candidat (agent API, S2-1/S2-2/S2-3) ---
     // Noms de classe complets : pas de conflit sur les « use » partagés.

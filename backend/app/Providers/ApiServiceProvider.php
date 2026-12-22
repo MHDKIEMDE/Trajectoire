@@ -48,6 +48,10 @@ class ApiServiceProvider extends ServiceProvider
             Limit::perHour(30)->by('restauration-h:'.$request->ip()),
         ]);
 
+        // Route publique : par IP, large à cause du CGNAT.
+        RateLimiter::for('mini-test', fn (Request $request) => Limit::perMinute(60)->by('mini-test:'.$request->ip()));
+        RateLimiter::for('mini-test-envoi', fn (Request $request) => Limit::perMinute(30)->by('mini-test-envoi:'.$request->ip()));
+
         RateLimiter::for('api-candidat', fn (Request $request) => Limit::perMinute(120)
             ->by('candidat:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }

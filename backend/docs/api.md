@@ -19,6 +19,8 @@ Contrat d'API pour l'app candidat (PWA / Flutter). Sprint 2 (S2-1, S2-2, S2-3, S
 | `GET` | `/series/{id}/paquet` | jeton candidat | 120/min par candidat |
 | `POST` | `/resultats` | jeton candidat | 120/min par candidat |
 | `GET` | `/reglages` | aucune (agent Réglages) | — |
+| `GET` | `/mini-test` | aucune | 60/min par IP |
+| `POST` | `/mini-test/essais` | aucune | 30/min par IP |
 
 ---
 
@@ -278,6 +280,52 @@ Public. Exemple observé sur la base de dev :
 ```
 
 Voir la documentation de l'agent Réglages pour le détail.
+
+---
+
+## GET /mini-test — découverte sans code
+
+Public : 10 questions fixes, choisies dans l'admin (Questions, action « Ajouter au mini-test »), pour essayer l'app
+avant de créer un code.
+
+```json
+{ "data": { "disponible": true, "nombre_questions": 10, "bonnes_reponses_requises": 9, "message_fin": "Sur l'app Trajectoire, …", "questions": [ { "id": "Q-000001", "ordre": 1, "…": "…" } ] } }
+```
+
+- `questions` : même format que dans le paquet d'une série (corrigé, explication, image), avec `ordre` de 1 à 10.
+- `disponible: false` et `questions: []` tant que 10 questions **publiées**, dans des séries **publiées**, ne sont pas
+  choisies : l'app masque alors le mini-test.
+- Une question dépubliée quitte le mini-test et doit être choisie à nouveau après republication.
+- Ces 10 questions sont publiques même si leur série est payante : l'administrateur les choisit en connaissance de cause.
+- La correction s'affiche sur le téléphone, puis l'essai est envoyé avec `POST /mini-test/essais` (pas `POST /resultats`).
+- `message_fin` : à afficher avec le score, réussi ou non ; modifiable dans l'admin (Réglages).
+- En-tête `ETag` ; `If-None-Match` identique → `304` sans corps.
+
+## POST /mini-test/essais — suivi du mini-test
+
+Public. Le serveur corrige l'essai et donne un numéro à l'utilisateur.
+
+```json
+{
+  "visiteur_uuid": "0d9f7c1e-…",
+  "client_uuid": "5b1c2a90-…",
+  "reponses": [ { "question_id": "Q-000001", "cochees": ["B"] } ]
+}
+```
+
+`201` au premier envoi, `200` si le même essai est renvoyé (le premier envoi fait foi) :
+
+```json
+{ "data": { "numero": "MT-000042", "score": 9, "total": 10, "reussi": true, "message": "Sur l'app Trajectoire, …" } }
+```
+
+- `visiteur_uuid` : UUID aléatoire créé une fois par le téléphone et conservé ; même UUID = même numéro. Aucun nom,
+  téléphone ni adresse IP n'est enregistré avec l'essai. Réinstaller l'app donne donc un nouveau numéro.
+- `client_uuid` : UUID de l'essai (idempotence). Hors ligne, garder l'essai et l'envoyer au retour du réseau.
+- `reponses` : les 10 questions du mini-test, une fois chacune ; `cochees` vide = temps écoulé.
+- `reussi` : même seuil que le badge d'une série (83 % → 9/10), figé au moment de l'envoi.
+- `422` si les questions ne sont plus celles du mini-test actuel : recharger `GET /mini-test`.
+- Suivi dans l'admin : Suivi > Mini-test.
 
 ---
 

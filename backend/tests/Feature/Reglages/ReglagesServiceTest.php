@@ -24,6 +24,7 @@ it('renvoie les défauts du §8.2 quand la table est vide', function () {
         'mode_arrondi' => 'ceil',
         'examen_final_questions' => 30,
         'series_gratuites' => 3,
+        'message_mini_test' => "Sur l'app Trajectoire, on va vous donner des astuces pour mieux réussir votre permis et passer votre examen en bonne et due forme.",
     ]);
 });
 

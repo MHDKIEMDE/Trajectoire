@@ -39,6 +39,7 @@ use Throwable;
  * @property string|null $indice
  * @property array{x: float|int, y: float|int, l: float|int, h: float|int}|null $zone
  * @property StatutQuestion $statut
+ * @property bool $mini_test Choisie pour le mini-test public (MiniTestService).
  * @property-read Serie $serie
  * @property-read Theme $theme
  * @property-read Panneau|null $panneau
@@ -58,6 +59,7 @@ class Question extends Model
     /** @var array<string, mixed> */
     protected $attributes = [
         'statut' => 'brouillon',
+        'mini_test' => false,
     ];
 
     /**
@@ -71,6 +73,7 @@ class Question extends Model
             'corrige' => 'array',
             'zone' => 'array',
             'statut' => StatutQuestion::class,
+            'mini_test' => 'boolean',
         ];
     }
 
@@ -84,6 +87,11 @@ class Question extends Model
 
         // Garde-fou : aucune question incohérente n'entre en base, quelle que soit la source.
         static::saving(function (Question $question): void {
+            // Une question dépubliée quitte le mini-test public.
+            if ($question->mini_test && $question->statut !== StatutQuestion::Publie) {
+                $question->mini_test = false;
+            }
+
             if ($question->corrige !== null) {
                 $corrige = array_map('strval', $question->corrige);
                 sort($corrige);

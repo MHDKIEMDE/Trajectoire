@@ -21,7 +21,8 @@ class QuestionObserver
 
     public function updated(Question $question): void
     {
-        $changements = array_diff(array_keys($question->getChanges()), ['updated_at', 'created_at']);
+        // mini_test ne figure pas dans le paquet : inutile de le faire retélécharger.
+        $changements = array_diff(array_keys($question->getChanges()), ['updated_at', 'created_at', 'mini_test']);
 
         if ($changements === []) {
             return;

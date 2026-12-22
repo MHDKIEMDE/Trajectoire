@@ -20,6 +20,7 @@ enum CleReglage: string
     case ModeArrondi = 'mode_arrondi';
     case ExamenFinalQuestions = 'examen_final_questions';
     case SeriesGratuites = 'series_gratuites';
+    case MessageMiniTest = 'message_mini_test';
 
     public function type(): TypeReglage
     {
@@ -27,6 +28,7 @@ enum CleReglage: string
             self::ChronoApprendre, self::ChronoExamen, self::ExamenFinalQuestions, self::SeriesGratuites => TypeReglage::Entier,
             self::SeuilBadgeSerie, self::SeuilExamenFinal => TypeReglage::Decimal,
             self::ModeArrondi => TypeReglage::Enumeration,
+            self::MessageMiniTest => TypeReglage::Texte,
         };
     }
 
@@ -43,6 +45,7 @@ enum CleReglage: string
             self::ExamenFinalQuestions => 30,
             // Point ouvert n° 7 tranché par le PO (30/11/2026) : 3 séries gratuites.
             self::SeriesGratuites => 3,
+            self::MessageMiniTest => "Sur l'app Trajectoire, on va vous donner des astuces pour mieux réussir votre permis et passer votre examen en bonne et due forme.",
         };
     }
 
@@ -56,6 +59,7 @@ enum CleReglage: string
             self::ModeArrondi => "Mode d'arrondi des seuils",
             self::ExamenFinalQuestions => "Questions de l'examen final",
             self::SeriesGratuites => 'Séries gratuites pour le public',
+            self::MessageMiniTest => 'Message de fin du mini-test',
         };
     }
 
@@ -89,6 +93,7 @@ enum CleReglage: string
             self::ModeArrondi => ['required', 'string', 'in:'.implode(',', array_keys($this->options()))],
             self::ExamenFinalQuestions => ['required', 'integer', 'between:1,100'],
             self::SeriesGratuites => ['required', 'integer', 'between:0,50'],
+            self::MessageMiniTest => ['required', 'string', 'max:500'],
         };
     }
 }

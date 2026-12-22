@@ -216,6 +216,8 @@ Paiement en simulation → webhook → candidat abonné → série 4 déverrouil
 
 ## Contenu — 1er déc. 2026 · « Series.zip »
 
+> **Décision PO du 22 déc. 2026 : aucun contenu protégé dans l'app.** Les diapos ECOLAUTO / PROGRES AUTO-ECOLE et les questions transcrites (séries 48 à 57 et PL) ne seront **pas publiées** : elles restent en brouillon, comme archive interne. Les tâches ci-dessous sur ces séries (diapos manquantes, import PL, avis moniteur) sont **sans objet**. Contenu à créer : questions, explications et photos originales, validées par un moniteur.
+
 Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX », rangées hors dépôt dans `contenu/sources/`. Les **corrigés officiels** sont les réponses encadrées en rouge sur les diapos (point ouvert n° 5 réglé). Une diapo peut venir d'une autre série Ecolauto : c'est normal, le PDF fait foi.
 
 - [x] Série 57 vérifiée contre les cadres rouges : 12 corrigés sur 40 rectifiés (Q4, 8, 13, 16, 18, 20, 21, 24, 25, 26, 32, 33), explications réécrites, ré-importée — détail dans `contenu/serie-57/doutes.md`
@@ -254,4 +256,23 @@ Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX �
 - Module auto-école (dormant) : licences, codes élèves, espace moniteur, note de préparation, facturation par élève actif
 - Mode salle (dormant) : Laravel Reverb, sessions avec code
 - App Flutter candidat (après stabilisation de l'API)
+- Idées candidat, par priorité (22 déc. 2026) :
+  1. Mini-test de 10 questions sans créer de code (nouveau, absent du cahier des charges)
+     - [x] Backend (22 déc. 2026) : `GET /api/v1/mini-test`, choix des questions dans l'admin, 10 questions publiées obligatoires
+     - [x] Suivi (22 déc. 2026) : numéro par utilisateur (`MT-000042`), score, réussi ou non (seuil du badge : 9/10), page admin « Mini-test », message de fin réglable
+     - [ ] Choisir les 10 questions (PO, après publication)
+     - [ ] Écran dans l'app Flutter
+  2. Mode « Mes erreurs », méthode Leitner (§4 du cahier des charges ; calculé sur le téléphone)
+  3. Thèmes faibles et courbe de progression (§4 du cahier des charges ; calculés sur le téléphone)
+  4. Quiz par thème (prévu en phase 2 dans le cahier des charges ; à avancer ou non : décision PO), limité aux séries accessibles au candidat
+  5. Rappels de révision (rythme de révision prévu ; notifications locales à concevoir avec l'app Flutter)
+- Contenu original (décision PO du 22 déc. 2026) :
+  - Vérifier la licence des dessins de panneaux (origine : PDF reçu) et de leurs textes ; sinon les redessiner et les réécrire
+  - Rédiger des questions originales par thème à partir du code de la route burkinabè, puis validation par un moniteur
+  - Prendre des photos au Burkina (plaques et visages floutés), droits détenus par le projet
+- Fonctions inspirées de la concurrence (fonctions seulement : ni textes, ni images, ni écrans copiés) :
+  1. Mode Panneaux : apprendre par famille, puis quiz (table `panneaux` déjà en base)
+  2. Lecture audio des questions, explications et panneaux
+  3. Feuille de réponses pour les séries projetées par le moniteur (à relier au mode salle)
+  4. Aide par WhatsApp (numéro réglable dans l'admin)
 - Déploiement VPS + CI
