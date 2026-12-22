@@ -260,14 +260,18 @@ Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX �
   1. Mini-test de 10 questions sans créer de code (nouveau, absent du cahier des charges)
      - [x] Backend (22 déc. 2026) : `GET /api/v1/mini-test`, choix des questions dans l'admin, 10 questions publiées obligatoires
      - [x] Suivi (22 déc. 2026) : numéro par utilisateur (`MT-000042`), score, réussi ou non (seuil du badge : 9/10), page admin « Mini-test », message de fin réglable
-     - [ ] Choisir les 10 questions (PO, après publication)
+     - [x] 10 questions originales rédigées (22 déc. 2026), importées en brouillon : série n° 2 « Découverte », `Q-000396` à `Q-000405`, 4 dessins originaux ; sources dans `contenu-original/mini-test/` (dans le dépôt)
+     - [ ] Validation par un moniteur (fiche `contenu-original/mini-test/validation-moniteur.pdf`)
+     - [ ] Publier la série puis choisir les 10 questions (PO)
      - [ ] Écran dans l'app Flutter
   2. Mode « Mes erreurs », méthode Leitner (§4 du cahier des charges ; calculé sur le téléphone)
   3. Thèmes faibles et courbe de progression (§4 du cahier des charges ; calculés sur le téléphone)
   4. Quiz par thème (prévu en phase 2 dans le cahier des charges ; à avancer ou non : décision PO), limité aux séries accessibles au candidat
   5. Rappels de révision (rythme de révision prévu ; notifications locales à concevoir avec l'app Flutter)
 - Contenu original (décision PO du 22 déc. 2026) :
-  - Vérifier la licence des dessins de panneaux (origine : PDF reçu) et de leurs textes ; sinon les redessiner et les réécrire
+  - [x] Licence des panneaux vérifiée (22 déc. 2026) : le PDF reçu ne donne ni origine ni licence, donc dessins et textes de la table `panneaux` **à remplacer avant publication**. Wikimedia Commons a les principaux panneaux en CC BY-SA (usage commercial permis, auteur à citer, même licence pour les versions modifiées)
+  - [ ] Remplacer les dessins (Commons avec crédits, ou dessins originaux) et réécrire noms et significations, en commençant par les plus courants
+  - Source officielle des règles : décret n°2003-418 du 12 août 2003 (contraventions routières) ; modifications éventuelles à vérifier. Exemple d'écart avec les diapos françaises : stationnement abusif après 3 jours en agglomération, 7 jours en rase campagne (art. 4)
   - Rédiger des questions originales par thème à partir du code de la route burkinabè, puis validation par un moniteur
   - Prendre des photos au Burkina (plaques et visages floutés), droits détenus par le projet
 - Fonctions inspirées de la concurrence (fonctions seulement : ni textes, ni images, ni écrans copiés) :
