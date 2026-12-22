@@ -238,6 +238,8 @@ Sources reçues : 11 séries scannées (48 à 57 + PL) et « TOUS LES PANNEAUX �
 - [x] Série 48 transcrite (18 déc. 2026) : 38 questions importées en brouillon ; **Q3 et Q14 absentes du PDF** (pages blanches) ; corrigés entourés d'ellipses effacés par script — doutes dans `contenu/serie-48/doutes.md`
 - [x] Série PL transcrite (18 déc. 2026) : 40 questions (3 sous-séries C1/C2/C3), catégorie C, CSV + images prêts — **non importée** en attendant la décision sur sa place dans le parcours ; doutes dans `contenu/serie-pl/doutes.md`
 - [ ] Import de la série PL (après décision PO sur sa place dans le parcours)
+- [x] Décision PO du 22 déc. 2026 : 5 questions **retirées** (restent en brouillon, **ne pas publier**, rien n'est supprimé) : 52 Q24 (`Q-000222`), 53 Q2 (`Q-000160`), 53 Q40 (`Q-000198`), 54 Q18 (`Q-000136`), 49 Q38 (`Q-000355`)
+- [ ] Avis d'un moniteur sur 49 Q15 (`Q-000333`) ; en brouillon d'ici là
 
 ---
 
